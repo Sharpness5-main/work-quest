@@ -1,0 +1,99 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+pubspec.lock
+/build/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Flutter
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+pubspec.lock
+
+# Dart / the analyzer
+.analyzer_plugin_diagnostic_server.*
+.dart_tool/
+.dartnative/
+analysis_options.yaml
+!example/analysis_options.yaml
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.iml
+
+# Android
+android/.gradle
+android/.idea
+android/app/debug
+android/app/profile
+android/app/release
+android/local.properties
+
+# iOS
+ios/.symlinks/
+ios/.generated.xcconfig
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+
+# Web
+web/.dart_tool/
+web/canvaskit/
+
+# Windows
+windows/flutter/ephemeral/
+windows/flutter/generated_plugins.cmake
+
+# macOS
+macos/.symlinks/
+macos/Flutter/GeneratedPluginRegistrant.swift
+
+# Environment
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
