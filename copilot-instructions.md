@@ -337,6 +337,10 @@ totalXp += baseXp; // 基本 XP を加算
 例：`feature/2-1-2/badge-system-implementation`
 - Copilotはgit checkoutによるブランチ追加、切り替えのみを行い、マージやプルリクエストは行わないでください。
 - ブランチ操作を行う際はユーザーに必ず確認をとってください。
+- すべての作業ブランチはdevelopブランチから派生させてください。
+- Copilotはdevelopブランチに直接コミットしないでください。
+- 作業完了後は`git commit -m <msg>`でコミットして、`git push origin <ブランチ名>`で作業が終わったブランチをプッシュして下さい。
+- Copilotは絶対にmainブランチを操作しないでください。(私が明示的に指示した場合を除きます。ほとんどありませんが。)
 
 ---
 
