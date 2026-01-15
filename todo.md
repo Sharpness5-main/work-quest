@@ -7,11 +7,11 @@
 ## Phase 1: プロジェクト初期化と依存関係設定
 
 ### 1.1 プロジェクト構造の準備
-- [ ] 1.1.1 `lib/models/` ディレクトリ作成
-- [ ] 1.1.2 `lib/screens/` ディレクトリ作成
-- [ ] 1.1.3 `lib/controllers/` ディレクトリ作成
-- [ ] 1.1.4 `lib/widgets/` ディレクトリ作成
-- [ ] 1.1.5 `lib/providers/` ディレクトリ作成（Riverpod用）
+- [x] 1.1.1 `lib/models/` ディレクトリ作成
+- [x] 1.1.2 `lib/screens/` ディレクトリ作成
+- [x] 1.1.3 `lib/controllers/` ディレクトリ作成
+- [x] 1.1.4 `lib/widgets/` ディレクトリ作成
+- [x] 1.1.5 `lib/providers/` ディレクトリ作成（Riverpod用）
 
 ### 1.2 pubspec.yaml 依存関係設定
 - [ ] 1.2.1 `riverpod` パッケージ追加
