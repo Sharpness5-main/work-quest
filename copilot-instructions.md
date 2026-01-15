@@ -333,8 +333,8 @@ totalXp += baseXp; // 基本 XP を加算
 
 #### 5. ブランチ管理
 - すべての新機能・修正は新しいブランチで行う
-- ブランチ名は `feature/xxxx` または `bugfix/xxxx` 形式
-例：`feature/badge-system-implementation`
+- ブランチ名は `feature/<Step number>/xxxx` または `bugfix/<Step number>/xxxx` 形式
+例：`feature/2-1-2/badge-system-implementation`
 - Copilotはgit checkoutによるブランチ追加、切り替えのみを行い、マージやプルリクエストは行わないでください。
 - ブランチ操作を行う際はユーザーに必ず確認をとってください。
 
