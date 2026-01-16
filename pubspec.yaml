@@ -33,6 +33,7 @@ dependencies:
 
   # State management
   flutter_riverpod: ^3.0.3
+  riverpod_annotation: ^3.0.3
 
   # Local storage
   shared_preferences: ^2.2.0
