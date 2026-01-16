@@ -32,25 +32,32 @@ class WorkQuestApp extends StatelessWidget {
           brightness: Brightness.light,
         ),
         useMaterial3: true,
+        // デフォルトフォント: MaruMonica
+        fontFamily: 'MaruMonica',
         // テキストテーマ
         textTheme: const TextTheme(
           displayLarge: TextStyle(
             fontSize: 32,
             fontWeight: FontWeight.bold,
+            fontFamily: 'MaruMonica',
           ),
           displayMedium: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.bold,
+            fontFamily: 'MaruMonica',
           ),
           titleLarge: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w600,
+            fontFamily: 'MaruMonica',
           ),
           bodyLarge: TextStyle(
             fontSize: 16,
+            fontFamily: 'MaruMonica',
           ),
           bodyMedium: TextStyle(
             fontSize: 14,
+            fontFamily: 'MaruMonica',
           ),
         ),
       ),
@@ -61,6 +68,7 @@ class WorkQuestApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
         useMaterial3: true,
+        fontFamily: 'MaruMonica',
       ),
       themeMode: ThemeMode.light, // ライトモードを使用
       home: const HomeScreen(),

@@ -58,7 +58,12 @@ class HomeScreen extends ConsumerWidget {
             Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
           ],
         ),
-        borderRadius: BorderRadius.circular(12),
+        // ピクセルアートスタイル: 角ばった角
+        borderRadius: BorderRadius.zero,
+        border: Border.all(
+          color: Theme.of(context).colorScheme.primary,
+          width: 2,
+        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -70,12 +75,14 @@ class HomeScreen extends ConsumerWidget {
                 'Level',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Colors.white70,
+                      fontFamily: 'MaruMonica',
                     ),
               ),
               Text(
                 '1', // TODO: Riverpod provider から取得
                 style: Theme.of(context).textTheme.displayMedium?.copyWith(
                       color: Colors.white,
+                      fontFamily: 'HeadUpDaisy',
                     ),
               ),
             ],
@@ -87,12 +94,14 @@ class HomeScreen extends ConsumerWidget {
                 'Total XP',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Colors.white70,
+                      fontFamily: 'MaruMonica',
                     ),
               ),
               Text(
                 '0 XP', // TODO: Riverpod provider から取得
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: Colors.white,
+                      fontFamily: 'HeadUpDaisy',
                     ),
               ),
             ],
@@ -109,7 +118,9 @@ class HomeScreen extends ConsumerWidget {
       children: [
         Text(
           'Work Category',
-          style: Theme.of(context).textTheme.titleLarge,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontFamily: 'MaruMonica',
+              ),
         ),
         const SizedBox(height: 8),
         Container(
@@ -117,8 +128,10 @@ class HomeScreen extends ConsumerWidget {
           decoration: BoxDecoration(
             border: Border.all(
               color: Theme.of(context).colorScheme.outline,
+              width: 2,
             ),
-            borderRadius: BorderRadius.circular(8),
+            // ピクセルアートスタイル: 角ばった角
+            borderRadius: BorderRadius.zero,
           ),
           child: DropdownButton<String>(
             value: 'default', // TODO: Riverpod provider から取得
@@ -131,6 +144,7 @@ class HomeScreen extends ConsumerWidget {
                   'Select a category...',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.outline,
+                        fontFamily: 'MaruMonica',
                       ),
                 ),
               ),
@@ -159,7 +173,9 @@ class HomeScreen extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.all(32),
         decoration: BoxDecoration(
-          shape: BoxShape.circle,
+          // ピクセルアートスタイル: 正方形で角ばった角
+          shape: BoxShape.rectangle,
+          borderRadius: BorderRadius.zero,
           border: Border.all(
             color: Theme.of(context).colorScheme.primary,
             width: 3,
@@ -171,6 +187,7 @@ class HomeScreen extends ConsumerWidget {
               '00:00', // TODO: Riverpod provider から取得（MM:SS形式）
               style: Theme.of(context).textTheme.displayLarge?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
+                    fontFamily: 'HeadUpDaisy',
                   ),
             ),
             const SizedBox(height: 8),
@@ -178,6 +195,7 @@ class HomeScreen extends ConsumerWidget {
               'Elapsed Time',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Colors.grey,
+                    fontFamily: 'MaruMonica',
                   ),
             ),
           ],
@@ -199,6 +217,10 @@ class HomeScreen extends ConsumerWidget {
             label: const Text('Start'),
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 12),
+              // ピクセルアートスタイル: 角ばった形状
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.zero,
+              ),
             ),
           ),
         ),
@@ -212,6 +234,10 @@ class HomeScreen extends ConsumerWidget {
             label: const Text('Stop'),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 12),
+              // ピクセルアートスタイル: 角ばった形状
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.zero,
+              ),
             ),
           ),
         ),
