@@ -14,12 +14,12 @@
 - [x] 1.1.5 `lib/providers/` ディレクトリ作成（Riverpod用）
 
 ### 1.2 pubspec.yaml 依存関係設定
-- [ ] 1.2.1 `riverpod` パッケージ追加
-- [ ] 1.2.2 `riverpod_generator` パッケージ追加
-- [ ] 1.2.3 `shared_preferences` パッケージ追加
-- [ ] 1.2.4 `intl` パッケージ追加
-- [ ] 1.2.5 `build_runner` パッケージ追加（開発用）
-- [ ] 1.2.6 `flutter pub get` 実行
+- [x] 1.2.1 `riverpod` パッケージ追加
+- [x] 1.2.2 `riverpod_generator` パッケージ追加
+- [x] 1.2.3 `shared_preferences` パッケージ追加
+- [x] 1.2.4 `intl` パッケージ追加
+- [x] 1.2.5 `build_runner` パッケージ追加（開発用）
+- [x] 1.2.6 `flutter pub get` 実行
 
 ### 1.3 main.dart の基本設定
 - [ ] 1.3.1 ProviderContainer ラッパー設定
