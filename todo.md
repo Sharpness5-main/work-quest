@@ -58,10 +58,10 @@
 - [x] 2.4.5 equatable/copyWith の実装
 
 ### 2.5 UserProgress（ユーザー進捗）モデル
-- [ ] 2.5.1 UserProgress クラス定義（フィールド：xp, level, consecutiveDays, totalWorkTime, lastWorkDate）
-- [ ] 2.5.2 toJson() メソッド実装
-- [ ] 2.5.3 fromJson() メソッド実装
-- [ ] 2.5.4 equatable/copyWith の実装
+- [x] 2.5.1 UserProgress クラス定義（フィールド：xp, level, consecutiveDays, totalWorkTime, lastWorkDate）
+- [x] 2.5.2 toJson() メソッド実装
+- [x] 2.5.3 fromJson() メソッド実装
+- [x] 2.5.4 equatable/copyWith の実装
 
 ---
 
