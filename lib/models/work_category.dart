@@ -8,7 +8,7 @@ part 'work_category.g.dart';
 /// ユーザーが定義する作業カテゴリを表すモデルです。
 /// 例：「プログラミング」、「デザイン」、「ドキュメント作成」など
 @freezed
-class WorkCategory with _$WorkCategory {
+abstract class WorkCategory with _$WorkCategory {
   const factory WorkCategory({
     /// カテゴリの一意識別子（UUID）
     required String id,
