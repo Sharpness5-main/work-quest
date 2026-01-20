@@ -22,9 +22,9 @@
 - [x] 1.2.6 `flutter pub get` 実行
 
 ### 1.3 main.dart の基本設定
-- [ ] 1.3.1 ProviderContainer ラッパー設定
-- [ ] 1.3.2 MaterialApp 基本設定
-- [ ] 1.3.3 ホーム画面ルーティング設定
+- [x] 1.3.1 ProviderContainer ラッパー設定
+- [x] 1.3.2 MaterialApp 基本設定
+- [x] 1.3.3 ホーム画面ルーティング設定
 
 ---
 

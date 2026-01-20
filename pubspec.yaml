@@ -101,3 +101,11 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+  fonts:
+    - family: MaruMonica
+      fonts:
+        - asset: assets/fonts/x12y16pxMaruMonica.ttf
+    - family: HeadUpDaisy
+      fonts:
+        - asset: assets/fonts/x14y24pxHeadUpDaisy.ttf
