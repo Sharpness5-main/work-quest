@@ -68,11 +68,11 @@
 ## Phase 3: ビジネスロジック実装（Controllers）
 
 ### 3.1 XPCalculator（XP計算機）
-- [ ] 3.1.1 XPCalculator クラス定義
-- [ ] 3.1.2 calculateBaseXp(duration: int) → int メソッド実装
-- [ ] 3.1.3 calculateNextLevelXp(level: int) → int メソッド実装（計算式：level^1.5 * 1000）
-- [ ] 3.1.4 getCurrentLevel(totalXp: int) → int メソッド実装
-- [ ] 3.1.5 ユニットテスト作成
+- [x] 3.1.1 XPCalculator クラス定義
+- [x] 3.1.2 calculateBaseXp(duration: int) → int メソッド実装
+- [x] 3.1.3 calculateNextLevelXp(level: int) → int メソッド実装（計算式：level^1.5 * 1000）
+- [x] 3.1.4 getCurrentLevel(totalXp: int) → int メソッド実装
+- [x] 3.1.5 ユニットテスト作成
 
 ### 3.2 BadgeManager（バッジ管理機）
 - [ ] 3.2.1 BadgeManager クラス定義
