@@ -1,6 +1,5 @@
 import 'package:work_quest/models/badge.dart';
 import 'package:work_quest/models/badge_enums.dart';
-import 'package:work_quest/models/work_record.dart';
 
 /// バッジ判定エンジン
 ///
