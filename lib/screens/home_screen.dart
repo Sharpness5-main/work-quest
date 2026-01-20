@@ -218,9 +218,7 @@ class HomeScreen extends ConsumerWidget {
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 12),
               // ピクセルアートスタイル: 角ばった形状
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.zero,
-              ),
+              shape: const RoundedRectangleBorder(),
             ),
           ),
         ),
@@ -235,9 +233,7 @@ class HomeScreen extends ConsumerWidget {
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 12),
               // ピクセルアートスタイル: 角ばった形状
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.zero,
-              ),
+              shape: const RoundedRectangleBorder(),
             ),
           ),
         ),
@@ -248,6 +244,7 @@ class HomeScreen extends ConsumerWidget {
   /// ボトムナビゲーション
   Widget _buildBottomNavigation(BuildContext context) {
     return BottomNavigationBar(
+      type: BottomNavigationBarType.fixed,
       items: const [
         BottomNavigationBarItem(
           icon: Icon(Icons.home),

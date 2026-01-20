@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import 'screens/home_screen.dart';
 
 void main() {
+  // システムロケールを日本語に設定
+  Intl.defaultLocale = 'ja_JP';
   runApp(
     const ProviderScope(
       child: WorkQuestApp(),
@@ -20,9 +22,6 @@ class WorkQuestApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // システムロケールを日本語に設定
-    Intl.defaultLocale = 'ja_JP';
-
     return MaterialApp(
       title: 'Work Quest',
       theme: ThemeData(
