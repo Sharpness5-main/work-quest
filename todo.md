@@ -37,10 +37,10 @@
 - [x] 2.1.4 equatable/copyWith の実装
 
 ### 2.2 WorkRecord（作業記録）モデル
-- [ ] 2.2.1 WorkRecord クラス定義（フィールド：id, category, duration, timestamp, xpGained, memo）
-- [ ] 2.2.2 toJson() メソッド実装
-- [ ] 2.2.3 fromJson() メソッド実装
-- [ ] 2.2.4 equatable/copyWith の実装
+- [x] 2.2.1 WorkRecord クラス定義（フィールド：id, category, duration, timestamp, xpGained, memo）
+- [x] 2.2.2 toJson() メソッド実装
+- [x] 2.2.3 fromJson() メソッド実装
+- [x] 2.2.4 equatable/copyWith の実装
 
 ### 2.3 Badge（バッジ）モデルと列挙型
 - [ ] 2.3.1 BadgeType 列挙型定義（8種類：DailyWorker, LongTime, Streak, MultiTask, Marathon, Nighter, Mornings, Milestone）
