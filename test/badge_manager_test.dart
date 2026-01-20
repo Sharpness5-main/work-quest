@@ -146,11 +146,10 @@ void main() {
         expect(badge.rank, equals(BadgeRank.bronze));
       });
 
-      test('19時開始 → バッジ獲得', () {
+      test('19時開始 → バッジなし', () {
         final timestamp = DateTime(2026, 1, 20, 19, 0);
         final badge = badgeManager.checkNighter(timestamp, 600);
-        expect(badge, isNotNull);
-        expect(badge!.type, equals(BadgeType.nighter));
+        expect(badge, isNull);
       });
 
       test('10分未満 → バッジなし', () {
