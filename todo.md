@@ -31,10 +31,10 @@
 ## Phase 2: データモデル実装
 
 ### 2.1 WorkCategory（作業内容）モデル
-- [ ] 2.1.1 WorkCategory クラス定義（フィールド：id, name, createdAt）
-- [ ] 2.1.2 toJson() メソッド実装
-- [ ] 2.1.3 fromJson() メソッド実装
-- [ ] 2.1.4 equatable/copyWith の実装
+- [x] 2.1.1 WorkCategory クラス定義（フィールド：id, name, createdAt）
+- [x] 2.1.2 toJson() メソッド実装
+- [x] 2.1.3 fromJson() メソッド実装
+- [x] 2.1.4 equatable/copyWith の実装
 
 ### 2.2 WorkRecord（作業記録）モデル
 - [ ] 2.2.1 WorkRecord クラス定義（フィールド：id, category, duration, timestamp, xpGained, memo）
