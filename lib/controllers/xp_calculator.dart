@@ -61,11 +61,33 @@ class XPCalculator {
   /// Returns:
   ///   現在のレベル
   int getCurrentLevel(int totalXp) {
-    int level = 0;
-    // 次のレベルに必要なXPが totalXp を超えるまでレベルを上げていく
-    while (calculateNextLevelXp(level + 1) <= totalXp) {
-      level++;
+    // XPが0以下の場合はレベル0
+    if (totalXp <= 0) {
+      return 0;
     }
-    return level;
+
+    // level^1.5 × levelXpBase ≈ totalXp を逆算して、おおよそのレベルを求める
+    // level ≈ (totalXp / levelXpBase)^(2/3)
+    double approxLevel =
+        math.pow(totalXp / levelXpBase, 2.0 / 3.0).toDouble();
+    int level = approxLevel.floor();
+    if (level < 0) {
+      level = 0;
+    }
+
+    // 端数処理（round）の影響で逆算結果が多少ずれる可能性があるため、
+    // 近傍のレベルを少数回チェックして正確なレベルを求める
+    int bestLevel = 0;
+    for (int candidate = level - 2; candidate <= level + 2; candidate++) {
+      if (candidate < 0) {
+        continue;
+      }
+      int requiredXp = calculateNextLevelXp(candidate);
+      if (requiredXp <= totalXp && candidate >= bestLevel) {
+        bestLevel = candidate;
+      }
+    }
+
+    return bestLevel;
   }
 }
