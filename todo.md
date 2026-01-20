@@ -51,11 +51,11 @@
 - [x] 2.3.6 equatable/copyWith の実装
 
 ### 2.4 PunchCard（パンチカード）モデル
-- [ ] 2.4.1 PunchCardSlot ネストクラス定義（badgeId, badgeType, rank）
-- [ ] 2.4.2 PunchCard クラス定義（フィールド：weekStartDate, slots, filledCount）
-- [ ] 2.4.3 toJson() メソッド実装
-- [ ] 2.4.4 fromJson() メソッド実装
-- [ ] 2.4.5 equatable/copyWith の実装
+- [x] 2.4.1 PunchCardSlot ネストクラス定義（badgeId, badgeType, rank）
+- [x] 2.4.2 PunchCard クラス定義（フィールド：weekStartDate, slots, filledCount）
+- [x] 2.4.3 toJson() メソッド実装
+- [x] 2.4.4 fromJson() メソッド実装
+- [x] 2.4.5 equatable/copyWith の実装
 
 ### 2.5 UserProgress（ユーザー進捗）モデル
 - [ ] 2.5.1 UserProgress クラス定義（フィールド：xp, level, consecutiveDays, totalWorkTime, lastWorkDate）
