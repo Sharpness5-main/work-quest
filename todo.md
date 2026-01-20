@@ -43,12 +43,12 @@
 - [x] 2.2.4 equatable/copyWith の実装
 
 ### 2.3 Badge（バッジ）モデルと列挙型
-- [ ] 2.3.1 BadgeType 列挙型定義（8種類：DailyWorker, LongTime, Streak, MultiTask, Marathon, Nighter, Mornings, Milestone）
-- [ ] 2.3.2 BadgeRank 列挙型定義（4段階：Bronze, Silver, Gold, Platinum）
-- [ ] 2.3.3 Badge クラス定義（フィールド：id, type, rank, acquiredDate, acquiredCount）
-- [ ] 2.3.4 toJson() メソッド実装
-- [ ] 2.3.5 fromJson() メソッド実装
-- [ ] 2.3.6 equatable/copyWith の実装
+- [x] 2.3.1 BadgeType 列挙型定義（8種類：DailyWorker, LongTime, Streak, MultiTask, Marathon, Nighter, Mornings, Milestone）
+- [x] 2.3.2 BadgeRank 列挙型定義（4段階：Bronze, Silver, Gold, Platinum）
+- [x] 2.3.3 Badge クラス定義（フィールド：id, type, rank, acquiredDate, acquiredCount）
+- [x] 2.3.4 toJson() メソッド実装
+- [x] 2.3.5 fromJson() メソッド実装
+- [x] 2.3.6 equatable/copyWith の実装
 
 ### 2.4 PunchCard（パンチカード）モデル
 - [ ] 2.4.1 PunchCardSlot ネストクラス定義（badgeId, badgeType, rank）
