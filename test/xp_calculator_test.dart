@@ -143,14 +143,14 @@ void main() {
       });
 
       test('計算したレベルの必要XP以上では当該レベル', () {
-        // あるレベルに必要なXP以上であれば、そのレベル以上が返される
+        // あるレベルに必要なXP以上であれば、そのレベルが返される
         for (int level = 1; level <= 20; level++) {
           int requiredXp = calculator.calculateNextLevelXp(level);
           int currentLevel = calculator.getCurrentLevel(requiredXp);
           expect(
             currentLevel,
-            greaterThanOrEqualTo(level),
-            reason: 'Lv$levelに必要な${requiredXp}XP以上ならLv$level以上になるべき',
+            equals(level),
+            reason: 'Lv$levelに必要な${requiredXp}XPならLv$levelになるべき',
           );
         }
       });
