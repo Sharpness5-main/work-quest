@@ -155,5 +155,19 @@ void main() {
         }
       });
     });
+
+    group('入力値検証', () {
+      test('calculateBaseXp: 負の値でArgumentErrorを投げる', () {
+        expect(() => calculator.calculateBaseXp(-1), throwsArgumentError);
+      });
+
+      test('calculateNextLevelXp: 負の値でArgumentErrorを投げる', () {
+        expect(() => calculator.calculateNextLevelXp(-1), throwsArgumentError);
+      });
+
+      test('getCurrentLevel: 負の値でArgumentErrorを投げる', () {
+        expect(() => calculator.getCurrentLevel(-1), throwsArgumentError);
+      });
+    });
   });
 }

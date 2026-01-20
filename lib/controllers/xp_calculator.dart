@@ -20,7 +20,11 @@ class XPCalculator {
   /// 獲得XP（秒数）を返します。
   int calculateBaseXp(int duration) {
     if (duration < 0) {
-      throw ArgumentError.value(duration, 'duration', 'duration must be non-negative');
+      throw ArgumentError.value(
+        duration,
+        'duration',
+        'duration must be non-negative',
+      );
     }
     return duration * baseXpPerSecond;
   }
@@ -31,11 +35,6 @@ class XPCalculator {
   /// 計算式: NextLevelXP = level^1.5 × 1000 (端数四捨五入)
   ///
   /// Examples:
-  ///   Lv0 : 0 XP
-  ///   Lv1 : 1000 XP
-  ///   Lv2 : 2828 XP
-  ///   Lv3 : 5196 XP
-  ///   Lv10: 31623 XP
   ///
   /// [level] レベル（0以上の整数）。負数は不許可。
   ///
@@ -62,7 +61,11 @@ class XPCalculator {
   /// 現在のレベルを返します。
   int getCurrentLevel(int totalXp) {
     if (totalXp < 0) {
-      throw ArgumentError.value(totalXp, 'totalXp', 'totalXp must be non-negative');
+      throw ArgumentError.value(
+        totalXp,
+        'totalXp',
+        'totalXp must be non-negative',
+      );
     }
 
     // XPが0の場合はレベル0
