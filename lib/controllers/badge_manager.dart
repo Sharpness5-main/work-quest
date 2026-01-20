@@ -254,7 +254,7 @@ class BadgeManager {
     final int hour = lastWorkTimestamp.hour;
 
     // 20:00～0:00 に開始かつ 10分以上
-    if ((hour >= 20 || hour < 24) && lastWorkDuration >= tenMinutesInSeconds) {
+    if (hour >= 20 && lastWorkDuration >= tenMinutesInSeconds) {
       return Badge(
         id: '${DateTime.now().millisecondsSinceEpoch}_nighter',
         type: BadgeType.nighter,
