@@ -15,11 +15,9 @@ class XPCalculator {
   /// 作業時間（秒）をXPに変換します。
   /// 計算式: baseXP = duration(秒) × 1
   ///
-  /// Args:
-  ///   duration: 作業時間（秒）
+  /// [duration] 作業時間（秒）。負数は不許可。
   ///
-  /// Returns:
-  ///   獲得XP（秒数）
+  /// 獲得XP（秒数）を返します。
   int calculateBaseXp(int duration) {
     if (duration < 0) {
       throw ArgumentError.value(duration, 'duration', 'duration must be non-negative');
@@ -39,12 +37,13 @@ class XPCalculator {
   ///   Lv3 : 5196 XP
   ///   Lv10: 31623 XP
   ///
-  /// Args:
-  ///   level: レベル（0以上の整数）
+  /// [level] レベル（0以上の整数）。負数は不許可。
   ///
-  /// Returns:
-  ///   そのレベルに到達するために必要なトータルXP
+  /// そのレベルに到達するために必要なトータルXPを返します。
   int calculateNextLevelXp(int level) {
+    if (level < 0) {
+      throw ArgumentError.value(level, 'level', 'level must be non-negative');
+    }
     if (level == 0) {
       return 0;
     }
@@ -58,14 +57,16 @@ class XPCalculator {
   /// 累積XPから現在のレベルを判定します。
   /// 各レベルに必要なXP以上の値であれば、そのレベルと判定します。
   ///
-  /// Args:
-  ///   totalXp: 現在のトータルXP
+  /// [totalXp] 現在のトータルXP。負数は不許可。
   ///
-  /// Returns:
-  ///   現在のレベル
+  /// 現在のレベルを返します。
   int getCurrentLevel(int totalXp) {
-    // XPが0以下の場合はレベル0
-    if (totalXp <= 0) {
+    if (totalXp < 0) {
+      throw ArgumentError.value(totalXp, 'totalXp', 'totalXp must be non-negative');
+    }
+
+    // XPが0の場合はレベル0
+    if (totalXp == 0) {
       return 0;
     }
 
