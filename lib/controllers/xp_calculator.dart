@@ -21,6 +21,9 @@ class XPCalculator {
   /// Returns:
   ///   獲得XP（秒数）
   int calculateBaseXp(int duration) {
+    if (duration < 0) {
+      throw ArgumentError.value(duration, 'duration', 'duration must be non-negative');
+    }
     return duration * baseXpPerSecond;
   }
 
