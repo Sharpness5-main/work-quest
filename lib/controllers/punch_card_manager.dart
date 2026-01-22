@@ -86,9 +86,9 @@ class PunchCardManager {
     return cardWeekStartDate.isBefore(currentWeekStart);
   }
 
-  /// Calculate bonus XP based on filled slots count
-  /// Returns XP value for the given slot index (0-based)
-  /// Returns 0 if index is out of bounds
+  /// Calculate bonus XP based on filled slots count.
+  /// Takes the number of filled slots (1-15) and returns the corresponding XP bonus.
+  /// Returns 0 if the filled slot count is out of range.
   int calculateBonusXp(int filledCount) {
     if (filledCount <= 0 || filledCount > MAX_SLOTS) {
       return 0;
