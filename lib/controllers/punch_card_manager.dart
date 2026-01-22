@@ -1,13 +1,11 @@
-// ignore_for_file: constant_identifier_names
-
 import 'package:work_quest/models/badge.dart';
 import 'package:work_quest/models/punch_card.dart';
 
 class PunchCardManager {
   // Constants
-  static const int RESET_DAY = 1; // Monday
-  static const int RESET_TIME_UTC9 = 0; // 0:00
-  static const int MAX_SLOTS = 15;
+  static const int resetDay = 1; // Monday
+  static const int resetTimeUtc9 = 0; // 0:00
+  static const int maxSlots = 15;
 
   static const List<int> bonusXpArray = [
     200,
@@ -45,7 +43,7 @@ class PunchCardManager {
   /// Returns updated card with badge added to first available slot
   /// If card is full, returns card without modification
   PunchCard addBadgeToCard(PunchCard card, Badge badge) {
-    if (card.filledCount >= MAX_SLOTS) {
+    if (card.filledCount >= maxSlots) {
       return card;
     }
 
@@ -90,7 +88,7 @@ class PunchCardManager {
   /// Takes the number of filled slots (1-15) and returns the corresponding XP bonus.
   /// Returns 0 if the filled slot count is out of range.
   int calculateBonusXp(int filledCount) {
-    if (filledCount <= 0 || filledCount > MAX_SLOTS) {
+    if (filledCount <= 0 || filledCount > maxSlots) {
       return 0;
     }
 
@@ -102,7 +100,7 @@ class PunchCardManager {
   /// Get bonus XP for specific slot
   /// slotIndex is 0-based (0-14)
   int getBonusXpForSlot(int slotIndex) {
-    if (slotIndex < 0 || slotIndex >= MAX_SLOTS) {
+    if (slotIndex < 0 || slotIndex >= maxSlots) {
       return 0;
     }
     return bonusXpArray[slotIndex];
@@ -136,12 +134,12 @@ class PunchCardManager {
     }
 
     // Monday = 1 in Dart DateTime.weekday
-    final daysSinceMonday = dateTimeJst.weekday - RESET_DAY;
+    final daysSinceMonday = dateTimeJst.weekday - resetDay;
 
     final weekStart = dateTimeJst
         .subtract(Duration(days: daysSinceMonday))
         .copyWith(
-          hour: RESET_TIME_UTC9,
+          hour: resetTimeUtc9,
           minute: 0,
           second: 0,
           millisecond: 0,
