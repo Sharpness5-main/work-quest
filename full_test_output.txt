@@ -1,2 +1,0 @@
-Downloading Material fonts...                                       67ms
-Downloading Material fonts...                                        9ms
