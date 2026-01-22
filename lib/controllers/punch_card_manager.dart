@@ -121,10 +121,24 @@ class PunchCardManager {
   /// Get Monday (00:00) of the week containing the given date
   /// DateTime is assumed to be in UTC+9 (Japan Standard Time)
   DateTime _getWeekStartDate(DateTime dateTime) {
-    // Monday = 1 in Dart DateTime.weekday
-    final daysSinceMonday = dateTime.weekday - RESET_DAY;
+    // Normalize to UTC+9 (Japan Standard Time) to avoid timezone-dependent behavior.
+    // If the given DateTime is not already in UTC+9, convert it.
+    final DateTime dateTimeJst;
+    if (dateTime.isUtc) {
+      // Convert UTC to JST by adding 9 hours.
+      dateTimeJst = dateTime.add(const Duration(hours: 9));
+    } else if (dateTime.timeZoneOffset == const Duration(hours: 9)) {
+      // Already in UTC+9 local time.
+      dateTimeJst = dateTime;
+    } else {
+      // Convert local time to UTC, then to JST (+9).
+      dateTimeJst = dateTime.toUtc().add(const Duration(hours: 9));
+    }
 
-    final weekStart = dateTime
+    // Monday = 1 in Dart DateTime.weekday
+    final daysSinceMonday = dateTimeJst.weekday - RESET_DAY;
+
+    final weekStart = dateTimeJst
         .subtract(Duration(days: daysSinceMonday))
         .copyWith(
           hour: RESET_TIME_UTC9,
