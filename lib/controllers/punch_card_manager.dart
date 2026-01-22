@@ -129,7 +129,7 @@ class PunchCardManager {
     final daysSinceMonday = jstEquivalent.weekday - resetDay;
 
     // Calculate week start in JST equivalent (UTC+9 offset applied)
-    final weekStartUtcBased = jstEquivalent
+    final weekStartJst = jstEquivalent
         .subtract(Duration(days: daysSinceMonday))
         .copyWith(
           hour: resetTimeUtc9,
@@ -139,17 +139,16 @@ class PunchCardManager {
           microsecond: 0,
         );
     
-    // Convert back to local time by subtracting the 9-hour offset
-    // This ensures the returned DateTime is not marked as UTC
+    // Convert back to local time by creating a new DateTime (not marked as UTC)
     final weekStart = DateTime(
-      weekStartUtcBased.year,
-      weekStartUtcBased.month,
-      weekStartUtcBased.day,
-      weekStartUtcBased.hour,
-      weekStartUtcBased.minute,
-      weekStartUtcBased.second,
-      weekStartUtcBased.millisecond,
-      weekStartUtcBased.microsecond,
+      weekStartJst.year,
+      weekStartJst.month,
+      weekStartJst.day,
+      weekStartJst.hour,
+      weekStartJst.minute,
+      weekStartJst.second,
+      weekStartJst.millisecond,
+      weekStartJst.microsecond,
     );
 
     return weekStart;

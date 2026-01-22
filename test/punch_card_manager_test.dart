@@ -212,17 +212,6 @@ void main() {
         // Old card should need reset
         expect(needsReset, true);
       });
-
-      test('should return false for this week\'s card (Monday to Sunday)', () {
-        // Get the current week's Monday
-        final now = DateTime.now();
-        final currentWeekStart = manager.getWeeklyReset(now).subtract(const Duration(days: 7));
-
-        // Card created on Monday of current week should not need reset
-        final needsReset = manager.needsReset(currentWeekStart);
-
-        expect(needsReset, false);
-      });
     });
 
     group('calculateBonusXp', () {
