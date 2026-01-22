@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:work_quest/models/badge.dart';
 import 'package:work_quest/models/badge_enums.dart';
 
@@ -6,6 +7,9 @@ import 'package:work_quest/models/badge_enums.dart';
 /// 8種類のバッジに対する獲得条件を判定し、
 /// 対応するバッジオブジェクトを生成します。
 class BadgeManager {
+  /// 10分（秒）
+  static const int tenMinutesInSeconds = 600;
+
   /// ボーナスXP配列（スロット埋め時）
   /// インデックス 0-14 に対応し、各スロットの値を定義
   static const List<int> bonusXpArray = [
@@ -43,11 +47,10 @@ class BadgeManager {
       );
     }
 
-    const int tenMinutesInSeconds = 600;
-
     if (dailyTotalTime >= tenMinutesInSeconds && isFirstTodayCheck) {
+      final randomSuffix = Random().nextInt(10000);
       return Badge(
-        id: '${DateTime.now().millisecondsSinceEpoch}_dailyworker',
+        id: '${DateTime.now().millisecondsSinceEpoch}_${randomSuffix}_dailyworker',
         type: BadgeType.dailyWorker,
         rank: BadgeRank.bronze,
         acquiredDate: DateTime.now(),
@@ -92,8 +95,9 @@ class BadgeManager {
     }
 
     if (rank != null) {
+      final randomSuffix = Random().nextInt(10000);
       return Badge(
-        id: '${DateTime.now().millisecondsSinceEpoch}_longtime',
+        id: '${DateTime.now().millisecondsSinceEpoch}_${randomSuffix}_longtime',
         type: BadgeType.longTime,
         rank: rank,
         acquiredDate: DateTime.now(),
@@ -141,8 +145,9 @@ class BadgeManager {
     }
 
     if (rank != null) {
+      final randomSuffix = Random().nextInt(10000);
       return Badge(
-        id: '${DateTime.now().millisecondsSinceEpoch}_streak',
+        id: '${DateTime.now().millisecondsSinceEpoch}_${randomSuffix}_streak',
         type: BadgeType.streak,
         rank: rank,
         acquiredDate: DateTime.now(),
@@ -184,8 +189,9 @@ class BadgeManager {
     }
 
     if (rank != null) {
+      final randomSuffix = Random().nextInt(10000);
       return Badge(
-        id: '${DateTime.now().millisecondsSinceEpoch}_multitask',
+        id: '${DateTime.now().millisecondsSinceEpoch}_${randomSuffix}_multitask',
         type: BadgeType.multiTask,
         rank: rank,
         acquiredDate: DateTime.now(),
@@ -229,8 +235,9 @@ class BadgeManager {
     }
 
     if (rank != null) {
+      final randomSuffix = Random().nextInt(10000);
       return Badge(
-        id: '${DateTime.now().millisecondsSinceEpoch}_marathon',
+        id: '${DateTime.now().millisecondsSinceEpoch}_${randomSuffix}_marathon',
         type: BadgeType.marathon,
         rank: rank,
         acquiredDate: DateTime.now(),
@@ -257,13 +264,13 @@ class BadgeManager {
       );
     }
 
-    const int tenMinutesInSeconds = 600;
     final int hour = lastWorkTimestamp.hour;
 
     // 20:00～0:00 に開始かつ 10分以上
-    if (hour >= 20 && lastWorkDuration >= tenMinutesInSeconds) {
+    if ((hour >= 20 || hour == 0) && lastWorkDuration >= tenMinutesInSeconds) {
+      final randomSuffix = Random().nextInt(10000);
       return Badge(
-        id: '${DateTime.now().millisecondsSinceEpoch}_nighter',
+        id: '${DateTime.now().millisecondsSinceEpoch}_${randomSuffix}_nighter',
         type: BadgeType.nighter,
         rank: BadgeRank.bronze,
         acquiredDate: DateTime.now(),
@@ -290,13 +297,13 @@ class BadgeManager {
       );
     }
 
-    const int tenMinutesInSeconds = 600;
     final int hour = firstWorkTimestamp.hour;
 
     // 5:00～9:00 に開始かつ 10分以上
     if (hour >= 5 && hour < 9 && firstWorkDuration >= tenMinutesInSeconds) {
+      final randomSuffix = Random().nextInt(10000);
       return Badge(
-        id: '${DateTime.now().millisecondsSinceEpoch}_mornings',
+        id: '${DateTime.now().millisecondsSinceEpoch}_${randomSuffix}_mornings',
         type: BadgeType.mornings,
         rank: BadgeRank.bronze,
         acquiredDate: DateTime.now(),
@@ -341,7 +348,7 @@ class BadgeManager {
       }
 
       return Badge(
-        id: '${DateTime.now().millisecondsSinceEpoch}_milestone',
+        id: '${DateTime.now().millisecondsSinceEpoch}_${Random().nextInt(10000)}_milestone',
         type: BadgeType.milestone,
         rank: rank,
         acquiredDate: DateTime.now(),
