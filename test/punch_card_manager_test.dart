@@ -29,11 +29,6 @@ void main() {
           filledCount: 0,
         );
 
-        // 同じ週の水曜日
-        final wednesdayDate = DateTime(2026, 1, 21);
-        final currentDate = wednesdayDate;
-
-        // Simulate: we're still in the same week
         final card = manager.getCurrentWeekCard(existingCard);
 
         expect(card, existingCard);
