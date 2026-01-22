@@ -428,21 +428,21 @@ void main() {
 
     group('Constants validation', () {
       test('RESET_DAY should be Monday (1)', () {
-        expect(PunchCardManager.RESET_DAY, 1);
+        expect(PunchCardManager.resetDay, 1);
       });
 
       test('RESET_TIME_UTC9 should be 0 (00:00)', () {
-        expect(PunchCardManager.RESET_TIME_UTC9, 0);
+        expect(PunchCardManager.resetTimeUtc9, 0);
       });
 
       test('MAX_SLOTS should be 15', () {
-        expect(PunchCardManager.MAX_SLOTS, 15);
+        expect(PunchCardManager.maxSlots, 15);
       });
 
       test('bonusXpArray should have correct length', () {
         expect(
           PunchCardManager.bonusXpArray.length,
-          PunchCardManager.MAX_SLOTS,
+          PunchCardManager.maxSlots,
         );
       });
 
