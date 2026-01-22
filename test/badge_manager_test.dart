@@ -330,6 +330,21 @@ void main() {
       test('checkMilestone: 負の totalWorkTime でエラー', () {
         expect(() => badgeManager.checkMilestone(-1), throwsArgumentError);
       });
+
+      test('checkMornings: 負の firstWorkDuration でエラー', () {
+        final timestamp = DateTime.now();
+        expect(
+          () => badgeManager.checkMornings(timestamp, -1),
+          throwsArgumentError,
+        );
+      });
+
+      test('checkDailyWorker: 負の dailyTotalTime でエラー', () {
+        expect(
+          () => badgeManager.checkDailyWorker(-1, true),
+          throwsArgumentError,
+        );
+      });
     });
   });
 }

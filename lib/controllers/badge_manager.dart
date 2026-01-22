@@ -30,11 +30,19 @@ class BadgeManager {
   ///
   /// その日初めて10分以上作業したか判定します。
   ///
-  /// [dailyTotalTime] その日の合計作業時間（秒）。
+  /// [dailyTotalTime] その日の合計作業時間（秒）。負数は不許可。
   /// [isFirstTodayCheck] その日初めてのバッジ判定か。
   ///
   /// 条件を満たす場合 Badge オブジェクト、満たさない場合 null を返します。
   Badge? checkDailyWorker(int dailyTotalTime, bool isFirstTodayCheck) {
+    if (dailyTotalTime < 0) {
+      throw ArgumentError.value(
+        dailyTotalTime,
+        'dailyTotalTime',
+        'dailyTotalTime must be non-negative',
+      );
+    }
+
     const int tenMinutesInSeconds = 600;
 
     if (dailyTotalTime >= tenMinutesInSeconds && isFirstTodayCheck) {
