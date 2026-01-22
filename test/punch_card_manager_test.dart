@@ -192,37 +192,25 @@ void main() {
 
     group('needsReset', () {
       test('should return false for current week\'s card', () {
-        final mondayOfCurrentWeek = DateTime(2026, 1, 19); // Monday of week
-        final wednesdayOfCurrentWeek = DateTime(2026, 1, 21); // Wednesday
+        // Get the current week's Monday
+        final now = DateTime.now();
+        final currentWeekStart = manager.getWeeklyReset(now).subtract(const Duration(days: 7));
 
-        // Assuming card was created on Monday of current week
-        final needsReset = manager.needsReset(mondayOfCurrentWeek);
+        // Card created at the start of current week should not need reset
+        final needsReset = manager.needsReset(currentWeekStart);
 
-        // If we're still in the same week, reset is not needed
-        // This requires static time comparison, so we check the logic
-        expect(needsReset.runtimeType, bool);
+        expect(needsReset, false);
       });
 
       test('should return true for old week\'s card', () {
-        final oldMonday = DateTime(2026, 1, 12); // Old Monday
+        // Create a date from 2 weeks ago
+        final twoWeeksAgo = DateTime.now().subtract(const Duration(days: 14));
+        final oldWeekStart = manager.getWeeklyReset(twoWeeksAgo).subtract(const Duration(days: 7));
 
-        final needsReset = manager.needsReset(oldMonday);
+        final needsReset = manager.needsReset(oldWeekStart);
 
         // Old card should need reset
         expect(needsReset, true);
-      });
-
-      test('should return false for this week\'s card (Monday to Sunday)', () {
-        final monday = DateTime(2026, 1, 19); // This week's Monday
-
-        // Check from Friday of this week
-        final friday = DateTime(2026, 1, 24);
-
-        // Card created on Monday should not need reset on Friday
-        final needsReset = manager.needsReset(monday);
-
-        // Verify the behavior
-        expect(needsReset.runtimeType, bool);
       });
     });
 

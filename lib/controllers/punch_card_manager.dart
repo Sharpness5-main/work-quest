@@ -117,26 +117,19 @@ class PunchCardManager {
   }
 
   /// Get Monday (00:00) of the week containing the given date
-  /// DateTime is assumed to be in UTC+9 (Japan Standard Time)
+  /// All calculations are done in UTC+9 (Japan Standard Time).
+  /// The returned DateTime is in local time (not UTC).
   DateTime _getWeekStartDate(DateTime dateTime) {
     // Normalize to UTC+9 (Japan Standard Time) to avoid timezone-dependent behavior.
-    // If the given DateTime is not already in UTC+9, convert it.
-    final DateTime dateTimeJst;
-    if (dateTime.isUtc) {
-      // Convert UTC to JST by adding 9 hours.
-      dateTimeJst = dateTime.add(const Duration(hours: 9));
-    } else if (dateTime.timeZoneOffset == const Duration(hours: 9)) {
-      // Already in UTC+9 local time.
-      dateTimeJst = dateTime;
-    } else {
-      // Convert local time to UTC, then to JST (+9).
-      dateTimeJst = dateTime.toUtc().add(const Duration(hours: 9));
-    }
-
+    // Convert to UTC first, then shift by 9 hours to get JST equivalent.
+    final utcTime = dateTime.toUtc();
+    final jstEquivalent = utcTime.add(const Duration(hours: 9));
+    
     // Monday = 1 in Dart DateTime.weekday
-    final daysSinceMonday = dateTimeJst.weekday - resetDay;
+    final daysSinceMonday = jstEquivalent.weekday - resetDay;
 
-    final weekStart = dateTimeJst
+    // Calculate week start in JST equivalent (UTC+9 offset applied)
+    final weekStartJst = jstEquivalent
         .subtract(Duration(days: daysSinceMonday))
         .copyWith(
           hour: resetTimeUtc9,
@@ -145,6 +138,18 @@ class PunchCardManager {
           millisecond: 0,
           microsecond: 0,
         );
+    
+    // Convert back to local time by creating a new DateTime (not marked as UTC)
+    final weekStart = DateTime(
+      weekStartJst.year,
+      weekStartJst.month,
+      weekStartJst.day,
+      weekStartJst.hour,
+      weekStartJst.minute,
+      weekStartJst.second,
+      weekStartJst.millisecond,
+      weekStartJst.microsecond,
+    );
 
     return weekStart;
   }
