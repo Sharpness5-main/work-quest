@@ -42,10 +42,10 @@ void main() {
           filledCount: 0,
         );
 
-        // getCurrentWeekCard は needsReset をチェック
+        // getCurrentWeekCard checks needsReset
         final card = manager.getCurrentWeekCard(existingCard);
 
-        // 新規カードが作成されるはず
+        // A new card should be created
         expect(card.weekStartDate.isAfter(oldMondayDate), true);
       });
     });
