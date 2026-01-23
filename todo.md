@@ -114,12 +114,12 @@
 - [x] 3.4.13 clearAllData() → Future<bool> メソッド実装 + getStoredDataInfo() ユーティリティ + ユニットテスト作成（50+テスト、全て成功）
 
 ### 3.5 TimerController（タイマーコントローラ）
-- [ ] 3.5.1 TimerController クラス定義
-- [ ] 3.5.2 startTimer() メソッド実装
-- [ ] 3.5.3 stopTimer() メソッド実装
-- [ ] 3.5.4 resetTimer() メソッド実装
-- [ ] 3.5.5 getDuration() → Duration メソッド実装
-- [ ] 3.5.6 秒単位の更新ストリーム実装
+- [x] 3.5.1 TimerController クラス定義
+- [x] 3.5.2 startTimer() メソッド実装
+- [x] 3.5.3 stopTimer() メソッド実装
+- [x] 3.5.4 resetTimer() メソッド実装
+- [x] 3.5.5 getDuration() → Duration メソッド実装
+- [x] 3.5.6 秒単位の更新ストリーム実装 + ユニットテスト作成（20テスト、全て成功）
 
 ---
 
