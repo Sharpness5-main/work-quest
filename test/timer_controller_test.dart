@@ -266,5 +266,19 @@ void main() {
       expect(resetEmitted, true);
       await subscription.cancel();
     });
+
+    test('should safely handle operations after dispose', () {
+      controller.dispose();
+
+      // These should not throw errors
+      expect(() => controller.startTimer(), returnsNormally);
+      expect(() => controller.resetTimer(), returnsNormally);
+      expect(() => controller.stopTimer(), returnsNormally);
+      expect(() => controller.dispose(), returnsNormally); // Multiple dispose calls
+
+      // State should remain consistent
+      expect(controller.isRunning, false);
+      expect(controller.getDuration(), Duration.zero);
+    });
   });
 }
