@@ -75,28 +75,28 @@
 - [x] 3.1.5 ユニットテスト作成
 
 ### 3.2 BadgeManager（バッジ管理機）
-- [ ] 3.2.1 BadgeManager クラス定義
-- [ ] 3.2.2 ボーナスXP配列定数定義：[200, 400, 600, 800, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 7000, 8500, 10000]
-- [ ] 3.2.3 checkDailyWorker() メソッド実装
-- [ ] 3.2.4 checkLongTime(duration: int) メソッド実装（30分/60分/120分/240分判定）
-- [ ] 3.2.5 checkStreak(consecutiveDays: int) メソッド実装（3/5/7/10/14/21/28/35…判定）
-- [ ] 3.2.6 checkMultiTask(categoryCount: int) メソッド実装（2/3/4/5種類判定）
-- [ ] 3.2.7 checkMarathon(totalDailyTime: int) メソッド実装（120分/240分/480分/600分判定）
-- [ ] 3.2.8 checkNighter() メソッド実装（20:00～0:00判定）
-- [ ] 3.2.9 checkMornings() メソッド実装（5:00～9:00判定）
-- [ ] 3.2.10 checkMilestone(totalWorkTime: int) メソッド実装（50h単位判定）
-- [ ] 3.2.11 evaluateAllBadges(workRecord, userProgress, existingBadges) → List<Badge> メソッド実装
-- [ ] 3.2.12 ユニットテスト作成（全8種類のバッジ判定ロジック）
+- [x] 3.2.1 BadgeManager クラス定義
+- [x] 3.2.2 ボーナスXP配列定数定義：[200, 400, 600, 800, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 7000, 8500, 10000]
+- [x] 3.2.3 checkDailyWorker() メソッド実装
+- [x] 3.2.4 checkLongTime(duration: int) メソッド実装（30分/60分/120分/240分判定）
+- [x] 3.2.5 checkStreak(consecutiveDays: int) メソッド実装（3/5/7/10/14/21/28/35…判定）
+- [x] 3.2.6 checkMultiTask(categoryCount: int) メソッド実装（2/3/4/5種類判定）
+- [x] 3.2.7 checkMarathon(totalDailyTime: int) メソッド実装（120分/240分/480分/600分判定）
+- [x] 3.2.8 checkNighter() メソッド実装（20:00～0:00判定）
+- [x] 3.2.9 checkMornings() メソッド実装（5:00～9:00判定）
+- [x] 3.2.10 checkMilestone(totalWorkTime: int) メソッド実装（50h単位判定）
+- [x] 3.2.11 evaluateAllBadges(workRecord, userProgress, existingBadges) → List<Badge> メソッド実装
+- [x] 3.2.12 ユニットテスト作成（全8種類のバッジ判定ロジック）
 
 ### 3.3 PunchCardManager（パンチカード管理機）
-- [ ] 3.3.1 PunchCardManager クラス定義（リセット日時：月曜日 00:00 UTC+9）
-- [ ] 3.3.2 getCurrentWeekCard(punchCard) → PunchCard メソッド実装
-- [ ] 3.3.3 needsReset(punchCard) → bool メソッド実装
-- [ ] 3.3.4 resetPunchCard() → PunchCard メソッド実装
-- [ ] 3.3.5 addBadgeToCard(punchCard, badge) → {success: bool, slotIndex: int?, bonusXp: int} メソッド実装
-- [ ] 3.3.6 getWeeklyReset() → DateTime メソッド実装
-- [ ] 3.3.7 calculateBonusXp(filledCount: int) → int メソッド実装
-- [ ] 3.3.8 ユニットテスト作成
+- [x] 3.3.1 PunchCardManager クラス定義（リセット日時：月曜日 00:00 UTC+9）
+- [x] 3.3.2 getCurrentWeekCard(punchCard) → PunchCard メソッド実装
+- [x] 3.3.3 needsReset(punchCard) → bool メソッド実装
+- [x] 3.3.4 resetPunchCard() → PunchCard メソッド実装
+- [x] 3.3.5 addBadgeToCard(punchCard, badge) → {success: bool, slotIndex: int?, bonusXp: int} メソッド実装
+- [x] 3.3.6 getWeeklyReset() → DateTime メソッド実装
+- [x] 3.3.7 calculateBonusXp(filledCount: int) → int メソッド実装
+- [x] 3.3.8 ユニットテスト作成
 
 ### 3.4 StorageService（ストレージサービス）
 - [ ] 3.4.1 StorageService クラス定義
