@@ -23,7 +23,7 @@ void main() {
       controller.startTimer();
       expect(controller.isRunning, true);
 
-      // Wait for 2 seconds
+      // Wait for 2.1 seconds
       await Future.delayed(const Duration(milliseconds: 2100));
 
       final duration = controller.getDuration();
