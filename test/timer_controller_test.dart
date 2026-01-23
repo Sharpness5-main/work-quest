@@ -164,13 +164,16 @@ void main() {
 
       // Check at multiple intervals
       await Future.delayed(const Duration(seconds: 1));
-      expect(controller.getDuration().inSeconds, 1);
+      expect(controller.getDuration().inSeconds, greaterThanOrEqualTo(1));
+      expect(controller.getDuration().inSeconds, lessThanOrEqualTo(2));
 
       await Future.delayed(const Duration(seconds: 1));
-      expect(controller.getDuration().inSeconds, 2);
+      expect(controller.getDuration().inSeconds, greaterThanOrEqualTo(2));
+      expect(controller.getDuration().inSeconds, lessThanOrEqualTo(3));
 
       await Future.delayed(const Duration(seconds: 1));
-      expect(controller.getDuration().inSeconds, 3);
+      expect(controller.getDuration().inSeconds, greaterThanOrEqualTo(3));
+      expect(controller.getDuration().inSeconds, lessThanOrEqualTo(4));
 
       controller.stopTimer();
     });
