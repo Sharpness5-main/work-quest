@@ -215,7 +215,7 @@ class StorageService {
     }
   }
 
-  /// Get stored data size info (for debugging)
+  /// Get information about whether each data type is stored (for debugging)
   Map<String, bool> getStoredDataInfo() {
     try {
       _ensureInitialized();
