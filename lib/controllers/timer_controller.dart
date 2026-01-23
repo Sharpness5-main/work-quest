@@ -78,7 +78,9 @@ class TimerController {
   /// リソースを解放する
   ///
   /// タイマーとストリームコントローラをクリーンアップします。
-  /// このインスタンスを破棄する前に必ず呼び出してください。
+  /// このメソッド呼び出し後、このインスタンスは安全ですが非機能状態になり、
+  /// startTimer / stopTimer / resetTimer などを呼び出しても効果はありません。
+  /// （durationStream はクローズされ、経過時間は 0 にリセットされます）
   void dispose() {
     if (_isDisposed) {
       return; // 既に破棄済み
