@@ -274,10 +274,34 @@ void main() {
       expect(() => controller.startTimer(), returnsNormally);
       expect(() => controller.resetTimer(), returnsNormally);
       expect(() => controller.stopTimer(), returnsNormally);
-      expect(() => controller.dispose(), returnsNormally); // Multiple dispose calls
+      expect(
+        () => controller.dispose(),
+        returnsNormally,
+      ); // Multiple dispose calls
 
       // State should remain consistent
       expect(controller.isRunning, false);
+      expect(controller.getDuration(), Duration.zero);
+    });
+
+    test('should reset elapsed time after dispose and resetTimer', () async {
+      // Run timer to accumulate time
+      controller.startTimer();
+      await Future.delayed(const Duration(milliseconds: 2100));
+
+      final elapsedBeforeDispose = controller.getDuration();
+      expect(elapsedBeforeDispose.inSeconds, greaterThanOrEqualTo(2));
+
+      // Dispose the controller
+      controller.dispose();
+
+      // getDuration should return zero after dispose
+      expect(controller.getDuration(), Duration.zero);
+
+      // resetTimer should work without errors even after dispose
+      expect(() => controller.resetTimer(), returnsNormally);
+
+      // getDuration should still return zero
       expect(controller.getDuration(), Duration.zero);
     });
   });

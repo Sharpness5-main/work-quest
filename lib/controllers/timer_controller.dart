@@ -61,10 +61,6 @@ class TimerController {
   /// 経過時間を0に戻します。
   /// タイマーが動作中の場合は自動的に停止されます。
   void resetTimer() {
-    if (_isDisposed) {
-      return; // 破棄済み
-    }
-
     stopTimer();
     _elapsed = Duration.zero;
     if (!_durationController.isClosed) {
@@ -90,6 +86,7 @@ class TimerController {
 
     _isDisposed = true;
     stopTimer();
+    _elapsed = Duration.zero;
     _durationController.close();
   }
 }
