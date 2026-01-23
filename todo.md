@@ -99,19 +99,19 @@
 - [x] 3.3.8 ユニットテスト作成
 
 ### 3.4 StorageService（ストレージサービス）
-- [ ] 3.4.1 StorageService クラス定義
-- [ ] 3.4.2 _initSharedPreferences() 初期化メソッド実装
-- [ ] 3.4.3 saveRecords(records: List<WorkRecord>) → Future<bool> メソッド実装
-- [ ] 3.4.4 loadRecords() → Future<List<WorkRecord>> メソッド実装
-- [ ] 3.4.5 saveCategories(categories: List<WorkCategory>) → Future<bool> メソッド実装
-- [ ] 3.4.6 loadCategories() → Future<List<WorkCategory>> メソッド実装
-- [ ] 3.4.7 saveProgress(progress: UserProgress) → Future<bool> メソッド実装
-- [ ] 3.4.8 loadProgress() → Future<UserProgress> メソッド実装
-- [ ] 3.4.9 saveBadges(badges: List<Badge>) → Future<bool> メソッド実装
-- [ ] 3.4.10 loadBadges() → Future<List<Badge>> メソッド実装
-- [ ] 3.4.11 savePunchCard(punchCard: PunchCard) → Future<bool> メソッド実装
-- [ ] 3.4.12 loadPunchCard() → Future<PunchCard?> メソッド実装
-- [ ] 3.4.13 clearAllData() → Future<bool> メソッド実装
+- [x] 3.4.1 StorageService クラス定義
+- [x] 3.4.2 init() 初期化メソッド実装
+- [x] 3.4.3 saveRecords(records: List<WorkRecord>) → Future<bool> メソッド実装
+- [x] 3.4.4 loadRecords() → Future<List<WorkRecord>> メソッド実装
+- [x] 3.4.5 saveCategories(categories: List<WorkCategory>) → Future<bool> メソッド実装
+- [x] 3.4.6 loadCategories() → Future<List<WorkCategory>> メソッド実装
+- [x] 3.4.7 saveProgress(progress: UserProgress) → Future<bool> メソッド実装
+- [x] 3.4.8 loadProgress() → Future<UserProgress?> メソッド実装
+- [x] 3.4.9 saveBadges(badges: List<Badge>) → Future<bool> メソッド実装
+- [x] 3.4.10 loadBadges() → Future<List<Badge>> メソッド実装
+- [x] 3.4.11 savePunchCard(punchCard: PunchCard) → Future<bool> メソッド実装
+- [x] 3.4.12 loadPunchCard() → Future<PunchCard?> メソッド実装
+- [x] 3.4.13 clearAllData() → Future<bool> メソッド実装 + getStoredDataInfo() ユーティリティ + ユニットテスト作成（50+テスト、全て成功）
 
 ### 3.5 TimerController（タイマーコントローラ）
 - [ ] 3.5.1 TimerController クラス定義
