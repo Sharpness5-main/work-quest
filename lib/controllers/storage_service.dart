@@ -37,8 +37,8 @@ class StorageService {
 
   /// Save work records to SharedPreferences
   Future<bool> saveRecords(List<WorkRecord> records) async {
+    _ensureInitialized();
     try {
-      _ensureInitialized();
       final jsonList = records.map((r) => r.toJson()).toList();
       final jsonString = jsonEncode(jsonList);
       return await _prefs.setString(_recordsKey, jsonString);
@@ -50,8 +50,8 @@ class StorageService {
 
   /// Load work records from SharedPreferences
   Future<List<WorkRecord>> loadRecords() async {
+    _ensureInitialized();
     try {
-      _ensureInitialized();
       final jsonString = _prefs.getString(_recordsKey);
       if (jsonString == null) {
         return [];
@@ -71,8 +71,8 @@ class StorageService {
 
   /// Save work categories to SharedPreferences
   Future<bool> saveCategories(List<WorkCategory> categories) async {
+    _ensureInitialized();
     try {
-      _ensureInitialized();
       final jsonList = categories.map((c) => c.toJson()).toList();
       final jsonString = jsonEncode(jsonList);
       return await _prefs.setString(_categoriesKey, jsonString);
@@ -84,8 +84,8 @@ class StorageService {
 
   /// Load work categories from SharedPreferences
   Future<List<WorkCategory>> loadCategories() async {
+    _ensureInitialized();
     try {
-      _ensureInitialized();
       final jsonString = _prefs.getString(_categoriesKey);
       if (jsonString == null) {
         return [];
@@ -105,8 +105,8 @@ class StorageService {
 
   /// Save user progress to SharedPreferences
   Future<bool> saveProgress(UserProgress progress) async {
+    _ensureInitialized();
     try {
-      _ensureInitialized();
       final jsonString = jsonEncode(progress.toJson());
       return await _prefs.setString(_progressKey, jsonString);
     } catch (e) {
@@ -117,8 +117,8 @@ class StorageService {
 
   /// Load user progress from SharedPreferences
   Future<UserProgress?> loadProgress() async {
+    _ensureInitialized();
     try {
-      _ensureInitialized();
       final jsonString = _prefs.getString(_progressKey);
       if (jsonString == null) {
         return null;
@@ -136,8 +136,8 @@ class StorageService {
 
   /// Save badges to SharedPreferences
   Future<bool> saveBadges(List<Badge> badges) async {
+    _ensureInitialized();
     try {
-      _ensureInitialized();
       final jsonList = badges.map((b) => b.toJson()).toList();
       final jsonString = jsonEncode(jsonList);
       return await _prefs.setString(_badgesKey, jsonString);
@@ -149,8 +149,8 @@ class StorageService {
 
   /// Load badges from SharedPreferences
   Future<List<Badge>> loadBadges() async {
+    _ensureInitialized();
     try {
-      _ensureInitialized();
       final jsonString = _prefs.getString(_badgesKey);
       if (jsonString == null) {
         return [];
@@ -170,8 +170,8 @@ class StorageService {
 
   /// Save punch card to SharedPreferences
   Future<bool> savePunchCard(PunchCard punchCard) async {
+    _ensureInitialized();
     try {
-      _ensureInitialized();
       final jsonString = jsonEncode(punchCard.toJson());
       return await _prefs.setString(_punchCardKey, jsonString);
     } catch (e) {
@@ -182,8 +182,8 @@ class StorageService {
 
   /// Load punch card from SharedPreferences
   Future<PunchCard?> loadPunchCard() async {
+    _ensureInitialized();
     try {
-      _ensureInitialized();
       final jsonString = _prefs.getString(_punchCardKey);
       if (jsonString == null) {
         return null;
@@ -201,8 +201,8 @@ class StorageService {
 
   /// Clear all stored data
   Future<bool> clearAllData() async {
+    _ensureInitialized();
     try {
-      _ensureInitialized();
       await _prefs.remove(_recordsKey);
       await _prefs.remove(_categoriesKey);
       await _prefs.remove(_progressKey);
@@ -217,8 +217,8 @@ class StorageService {
 
   /// Get information about whether each data type is stored (for debugging)
   Map<String, bool> getStoredDataInfo() {
+    _ensureInitialized();
     try {
-      _ensureInitialized();
       return {
         'hasRecords': _prefs.containsKey(_recordsKey),
         'hasCategories': _prefs.containsKey(_categoriesKey),
