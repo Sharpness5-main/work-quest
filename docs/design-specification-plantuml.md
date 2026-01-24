@@ -99,6 +99,31 @@ class ストレージサービス {
   +一括読込() : 
 }
 
+class タイマー制御機 {
+  -タイマー : Timer?
+  -経過時間 : Duration
+  -実行中 : bool
+  -破棄済み : bool
+  -時間制御機 : StreamController<Duration>
+  +時間ストリーム : Stream<Duration> {get}
+  +実行中確認 : bool {get}
+  +開始() : void
+  +停止() : void
+  +リセット() : void
+  +経過時間取得() : Duration
+  +破棄() : void
+}
+
+note right of タイマー制御機
+  Phase 3.5 実装済み
+  18ユニットテスト全成功
+  
+  使用関係:
+  - HomeScreen（UI層）から使用
+  - getDuration()の結果が
+    WorkRecord作成に使用される
+end note
+
 作業記録 --> 作業カテゴリ : 使用 <
 ユーザー進捗 --> パンチカード : 保有 <
 パンチカード --> バッジ : 含む(0..*個) <
@@ -110,6 +135,88 @@ class ストレージサービス {
 ストレージサービス --> ユーザー進捗 : 永続化 <
 ストレージサービス --> バッジ : 永続化 <
 ストレージサービス --> パンチカード : 永続化 <
+@enduml
+
+```
+
+---
+
+## 1.2 TimerController詳細クラス図 (PlantUML) (追加分)
+
+```plantuml
+@startuml TimerControllerDetail
+class TimerController {
+  フィールド:
+  -_timer : Timer?
+  -_elapsed : Duration
+  -_isRunning : bool
+  -_isDisposed : bool
+  -_durationController : StreamController<Duration>
+  
+  プロパティ:
+  +durationStream : Stream<Duration> {get}
+  +isRunning : bool {get}
+  
+  メソッド:
+  +startTimer() : void
+  +stopTimer() : void
+  +resetTimer() : void
+  +getDuration() : Duration
+  +dispose() : void
+}
+
+note right of TimerController::startTimer
+  1. _isDisposed/Running チェック
+  2. _isRunning = true
+  3. 即座に初回更新を送信
+     _durationController.add(_elapsed)
+  4. Timer.periodic(1秒)開始
+     毎秒: _elapsed += 1秒
+     毎秒: stream.add(_elapsed)
+end note
+
+note right of TimerController::stopTimer
+  1. _isRunning == false ならreturn
+  2. _isRunning = false
+  3. _timer?.cancel()
+  4. _elapsedは保持（累積）
+end note
+
+note right of TimerController::resetTimer
+  1. stopTimer()呼び出し
+  2. _elapsed = Duration.zero
+  3. streamにゼロを送信
+end note
+
+note right of TimerController::dispose
+  1. 多重呼び出しガード
+  2. _isDisposed = true
+  3. stopTimer()
+  4. _elapsed = Duration.zero
+  5. _durationController.close()
+  ※ dispose後の操作は安全
+end note
+
+state "IDLE" as idle
+state "RUNNING" as running
+state "STOPPED" as stopped
+state "DISPOSED" as disposed
+
+idle --> running : startTimer()
+running --> stopped : stopTimer()
+stopped --> idle : resetTimer()
+running --> idle : resetTimer()
+idle --> disposed : dispose()
+running --> disposed : dispose()
+stopped --> disposed : dispose()
+
+note bottom of TimerController
+  実装済み (Phase 3.5)
+  - 18ユニットテスト全成功
+  - dispose安全性確保
+  - 累積時間サポート
+  - broadcast stream
+end note
 @enduml
 
 ```
@@ -224,6 +331,145 @@ endif
 stop
 :獲得バッジリスト確定;
 
+@enduml
+```
+
+### 3.3 作業内容（カテゴリ）管理のアクティビティ図 (PlantUML)
+
+```plantuml
+@startuml CategoryManagementActivity
+start
+:ユーザーS2画面表示;
+:既存カテゴリ一覧表示;
+if (ユーザー操作?) then (新規作成)
+  :カテゴリ名入力;
+  if (入力検証 OK?) then (OK)
+    :WorkCategory作成 (UUID生成);
+    :StorageServiceで保存;
+    :リスト更新;
+  else (NG)
+    :エラー表示;
+  endif
+elseif (編集) then
+  :対象カテゴリ選択;
+  :新しい名前入力;
+  if (検証 OK?) then (OK)
+    :カテゴリ更新;
+    :StorageServiceで保存;
+  else (NG)
+    :エラー表示;
+  endif
+elseif (削除) then
+  :対象選択;
+  if (削除確認?) then (確定)
+    :カテゴリ削除;
+    :StorageServiceで保存;
+    :リスト更新;
+  else (キャンセル)
+    :処理中断;
+  endif
+endif
+stop
+@enduml
+```
+
+### 3.4 作業記録の閲覧アクティビティ図 (PlantUML)
+
+```plantuml
+@startuml RecordViewingActivity
+start
+:ユーザーS3画面表示;
+:StorageServiceから作業記録ロード;
+:日付順（降順）ソート;
+:記録リスト表示;
+
+if (ユーザー操作?) then (フィルタ適用)
+  :期間・カテゴリ指定;
+  :条件に合う記録のみ表示;
+elseif (記録選択) then
+  :詳細情報表示;
+  if ([編集]ボタン?) then (YES)
+    :S4(編集画面)へ遷移;
+  else (NO)
+    :詳細表示継続;
+  endif
+elseif (戻る) then
+  :前画面へ;
+endif
+stop
+@enduml
+```
+
+### 3.5 作業記録の編集アクティビティ図 (PlantUML)
+
+```plantuml
+@startuml RecordEditingActivity
+start
+:S4画面表示;
+:編集対象レコード表示;
+:ユーザーがフィールド編集;
+note right
+  カテゴリ変更
+  時間調整
+  メモ編集
+end note
+
+:[保存]ボタン押下;
+
+if (入力検証 OK?) then (OK)
+  if (時間変更あり?) then (YES)
+    :XP再計算 (XPCalculator);
+    :バッジ再判定 (BadgeManager);
+    :UserProgress更新 (XP差分調整);
+  else (NO)
+    :XP・バッジそのまま;
+  endif
+  :WorkRecord更新;
+  :StorageServiceで保存;
+  :成功メッセージ表示;
+  :S3へ戻る;
+else (NG)
+  :エラー表示;
+endif
+stop
+@enduml
+```
+
+### 3.6 レベル・進捗確認アクティビティ図 (PlantUML)
+
+```plantuml
+@startuml ProgressCheckActivity
+start
+:ユーザーS5画面表示;
+:StorageServiceからUserProgressロード;
+:現在のレベル・XP表示;
+note right
+  現在XP / 次レベルXP
+  レベル表示
+  プログレスバー
+end note
+
+:統計情報表示;
+note right
+  総作業時間
+  連続作業日数
+  最終作業日
+end note
+
+:StorageServiceからバッジリストロード;
+:獲得バッジ一覧表示;
+
+if (ユーザー操作?) then ([パンチカード])
+  :S5.5画面へ遷移;
+  :今週のパンチカード表示;
+  note right
+    スロット15個
+  end note
+  :ボーナスXP情報表示;
+elseif ([戻る]) then
+  :S1(ホーム)へ;
+endif
+stop
 @enduml
 ```
 
@@ -343,7 +589,148 @@ HistoryScreen --> User: 記録リスト表示
 ```
 
 ---
+## 4.4 作業完了詳細シーケンス図 (PlantUML) (追加分)
 
+```plantuml
+@startuml WorkCompletionDetailedSequence
+skinparam sequenceMessageAlign center
+skinparam participantBackgroundColor #FEFECE
+skinparam participantBorderColor #D0D0D0
+skinparam arrowColor #595959
+
+actor User
+participant HomeScreen
+participant TimerController
+participant XPCalculator
+participant BadgeManager
+participant PunchCardManager
+participant StorageService
+participant UserProgress
+
+== 作業開始 ==
+
+User -> HomeScreen: 作業開始
+HomeScreen -> HomeScreen: カテゴリ選択
+HomeScreen -> TimerController: startTimer()
+
+activate TimerController
+TimerController -> TimerController: _isRunning = true
+TimerController -> TimerController: stream.add(_elapsed)
+TimerController -> TimerController: Timer.periodic開始(1秒)
+deactivate TimerController
+
+TimerController --> HomeScreen: 計測中
+HomeScreen --> User: 00:00:01 表示
+
+loop 毎秒更新
+  TimerController -> TimerController: _elapsed += 1秒
+  TimerController -> HomeScreen: stream.add(_elapsed)
+  HomeScreen --> User: 00:00:XX 表示
+end
+
+== 作業停止 ==
+
+User -> HomeScreen: 停止ボタン
+HomeScreen -> TimerController: stopTimer()
+
+activate TimerController
+TimerController -> TimerController: _timer?.cancel()
+TimerController -> TimerController: _isRunning = false
+deactivate TimerController
+
+HomeScreen -> TimerController: getDuration()
+TimerController --> HomeScreen: duration
+
+== XP計算 ==
+
+HomeScreen -> XPCalculator: calculateBaseXp(duration)
+XPCalculator -> XPCalculator: baseXP = duration.inSeconds * 1
+XPCalculator --> HomeScreen: baseXP
+
+== バッジ判定 ==
+
+HomeScreen -> BadgeManager: evaluateAllBadges(record, progress)
+
+activate BadgeManager
+BadgeManager -> BadgeManager: checkDailyWorker()
+BadgeManager -> BadgeManager: checkLongTime()
+BadgeManager -> BadgeManager: checkStreak()
+BadgeManager -> BadgeManager: checkMultiTask()
+BadgeManager -> BadgeManager: checkMarathon()
+BadgeManager -> BadgeManager: checkNighter()
+BadgeManager -> BadgeManager: checkMornings()
+BadgeManager -> BadgeManager: checkMilestone()
+deactivate BadgeManager
+
+BadgeManager --> HomeScreen: badges[]
+
+== パンチカード更新 ==
+
+HomeScreen -> PunchCardManager: needsReset(punchCard)
+PunchCardManager --> HomeScreen: bool
+
+alt リセット必要
+  HomeScreen -> PunchCardManager: resetPunchCard()
+  PunchCardManager -> PunchCardManager: 新しい週のカード作成
+end
+
+loop 獲得バッジごと
+  HomeScreen -> PunchCardManager: addBadgeToCard(badge)
+  activate PunchCardManager
+  PunchCardManager -> PunchCardManager: 新規/昇格/重複判定
+  PunchCardManager -> PunchCardManager: スロット追加
+  PunchCardManager -> PunchCardManager: bonusXP計算
+  deactivate PunchCardManager
+  PunchCardManager --> HomeScreen: {success, slotIndex, bonusXp}
+end
+
+== 進捗更新 ==
+
+HomeScreen -> UserProgress: updateProgress(totalXP)
+
+activate UserProgress
+UserProgress -> UserProgress: XP加算
+UserProgress -> UserProgress: レベルアップ判定
+UserProgress -> UserProgress: 連続日数更新
+UserProgress -> UserProgress: 総作業時間加算
+deactivate UserProgress
+
+UserProgress --> HomeScreen: updatedProgress
+
+== データ保存 ==
+
+HomeScreen -> StorageService: saveAll(record, badges, punchCard, progress)
+
+activate StorageService
+StorageService -> StorageService: JSON変換
+StorageService -> StorageService: SharedPreferences保存
+deactivate StorageService
+
+StorageService --> HomeScreen: success
+
+== リザルト表示 ==
+
+HomeScreen -> HomeScreen: navigate(ResultScreen)
+HomeScreen --> User: S1.5表示
+
+note right of User
+  リザルト画面で表示:
+  - 作業内容・時間
+  - 基本XP
+  - 獲得バッジ
+  - ボーナスXP
+  - 合計XP
+  - レベル変化
+end note
+
+User -> HomeScreen: [保存]ボタン
+HomeScreen -> HomeScreen: navigate(HomeScreen)
+HomeScreen --> User: S1戻る
+
+@enduml
+```
+
+---
 ## 7. ステートマシン図 - アプリ全体の状態遷移
 
 ```plantuml
@@ -376,7 +763,163 @@ S1_5_RESULT --> S1_HOME: [(戻る)]
 @enduml
 
 ```
+### 7.1 カテゴリ管理シーケンス図 (PlantUML)
 
+```plantuml
+@startuml CategoryManagementSequence
+actor User
+participant CategoryScreen
+participant StorageService
+participant WorkCategory
+
+User -> CategoryScreen: S2表示
+activate CategoryScreen
+
+CategoryScreen -> StorageService: ロード (loadCategories)
+activate StorageService
+StorageService -> WorkCategory: JSON読込
+activate WorkCategory
+WorkCategory --> StorageService: 
+deactivate WorkCategory
+StorageService --> CategoryScreen: List<Category>
+deactivate StorageService
+
+CategoryScreen --> User: カテゴリ一覧表示
+
+== 新規作成 ==
+User -> CategoryScreen: [追加]押下
+CategoryScreen -> CategoryScreen: 入力ダイアログ表示
+
+User -> CategoryScreen: 名前入力
+CategoryScreen -> CategoryScreen: 検証（空・重複）
+
+CategoryScreen -> WorkCategory: Category作成 (new)
+activate WorkCategory
+WorkCategory --> CategoryScreen: 
+deactivate WorkCategory
+
+CategoryScreen -> StorageService: 保存 (saveCategories)
+activate StorageService
+StorageService -> WorkCategory: JSON書込
+activate WorkCategory
+WorkCategory --> StorageService: 
+deactivate WorkCategory
+StorageService --> CategoryScreen: 保存成功
+deactivate StorageService
+
+CategoryScreen --> User: リスト更新
+
+deactivate CategoryScreen
+@enduml
+```
+
+### 7.2 作業記録編集シーケンス図 (PlantUML)
+
+```plantuml
+@startuml RecordEditingSequence
+actor User
+participant EditScreen
+participant XPCalculator
+participant BadgeManager
+participant StorageService
+participant UserProgress
+
+User -> EditScreen: S4表示 (record)
+activate EditScreen
+EditScreen -> EditScreen: フォーム初期化
+EditScreen --> User: 編集画面表示
+
+User -> EditScreen: 編集 (duration変更)
+
+User -> EditScreen: [保存]
+EditScreen -> EditScreen: 入力検証
+
+EditScreen -> XPCalculator: XP再計算 (new duration)
+activate XPCalculator
+XPCalculator --> EditScreen: newXP
+deactivate XPCalculator
+
+EditScreen -> BadgeManager: バッジ再判定
+activate BadgeManager
+BadgeManager --> EditScreen: newBadges
+deactivate BadgeManager
+
+EditScreen -> UserProgress: XP差分計算 (newXP - oldXP)
+activate UserProgress
+UserProgress --> EditScreen: 
+deactivate UserProgress
+
+EditScreen -> UserProgress: Progress更新
+activate UserProgress
+UserProgress --> EditScreen: 
+deactivate UserProgress
+
+EditScreen -> StorageService: Record更新 (saveRecord)
+activate StorageService
+StorageService --> EditScreen: 保存成功
+deactivate StorageService
+
+EditScreen --> User: S3へ戻る
+deactivate EditScreen
+@enduml
+```
+
+### 7.3 レベル・進捗確認シーケンス図 (PlantUML)
+
+```plantuml
+@startuml ProgressCheckSequence
+actor User
+participant ProgressScreen
+participant StorageService
+participant UserProgress
+participant Badge
+participant PunchCard
+
+User -> ProgressScreen: S5表示
+activate ProgressScreen
+
+ProgressScreen -> StorageService: プログレスロード (loadProgress)
+activate StorageService
+StorageService -> UserProgress: JSON読込
+activate UserProgress
+UserProgress --> StorageService: 
+deactivate UserProgress
+StorageService --> ProgressScreen: UserProgress
+deactivate StorageService
+
+ProgressScreen -> StorageService: バッジロード (loadBadges)
+activate StorageService
+StorageService -> Badge: JSON読込
+activate Badge
+Badge --> StorageService: 
+deactivate Badge
+StorageService --> ProgressScreen: List<Badge>
+deactivate StorageService
+
+ProgressScreen -> ProgressScreen: 次レベルXP計算\n進捗率計算
+
+ProgressScreen --> User: 進捗表示\n(レベル・XP・統計・バッジ)
+
+== パンチカード表示 ==
+User -> ProgressScreen: [パンチカード]
+ProgressScreen -> ProgressScreen: S5.5へ遷移
+
+ProgressScreen -> StorageService: カードロード (loadPunchCard)
+activate StorageService
+StorageService -> PunchCard: JSON読込
+activate PunchCard
+PunchCard --> StorageService: 
+deactivate PunchCard
+StorageService --> ProgressScreen: PunchCard
+deactivate StorageService
+
+ProgressScreen -> ProgressScreen: スロット表示準備\nボーナスXP計算
+
+ProgressScreen --> User: パンチカード表示
+
+deactivate ProgressScreen
+@enduml
+```
 ---
 
 ## 8. ステートマシン図 - タイマー詳細状態
