@@ -148,11 +148,11 @@
   - [x] punchCard プロバイダ定義
   - [x] currentWeekPunchCard プロバイダ定義
   - [x] resetPunchCardIfNeeded() 関数実装
-- [ ] 4.1.7 `lib/providers/timer_provider.dart` 作成
-  - [ ] timer プロバイダ定義
-  - [ ] timerDuration プロバイダ定義
-  - [ ] startTimer() 関数実装
-  - [ ] stopTimer() 関数実装
+- [x] 4.1.7 `lib/providers/timer_provider.dart` 作成
+  - [x] timer プロバイダ定義
+  - [x] timerDuration プロバイダ定義
+  - [x] startTimer() 関数実装
+  - [x] stopTimer() 関数実装
 
 ### 4.2 build_runner の実行
 - [ ] 4.2.1 `flutter pub run build_runner build` コマンド実行
