@@ -10,9 +10,14 @@ final badgesProvider = AsyncNotifierProvider<BadgesNotifier, List<Badge>>(
   BadgesNotifier.new,
 );
 
-/// 全バッジ（重複含む）を統計情報として提供するプロバイダ
+/// 全バッジ統計を提供するプロバイダ
 ///
-/// パンチカード以外に獲得した全てのバッジを保持。
+/// badgesProviderのエイリアス。セマンティックな明確さのために分離。
+/// - badgesProvider: 現在のバッジリストへの直接アクセス（Notifier操作用）
+/// - allBadgesProvider: 統計表示用の読み取り専用アクセス（UI表示用）
+///
+/// 将来的にフィルタリングや変換ロジックを追加する可能性があるため、
+/// 間接レイヤーとして維持。
 final allBadgesProvider = Provider<AsyncValue<List<Badge>>>((ref) {
   return ref.watch(badgesProvider);
 });
@@ -25,24 +30,33 @@ class BadgesNotifier extends AsyncNotifier<List<Badge>> {
   }
 
   /// バッジを追加
+  ///
+  /// 保存に失敗した場合は例外をスローします。
   Future<void> addBadge(Badge badge) async {
+    // レースコンディション防止：loading設定前に現在の値をキャプチャ
+    final currentBadges = state.value ?? [];
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       final storageService = await ref.read(storageServiceProvider.future);
-      final currentBadges = state.value ?? [];
       final updatedBadges = [...currentBadges, badge];
 
-      await storageService.saveBadges(updatedBadges);
+      final success = await storageService.saveBadges(updatedBadges);
+      if (!success) {
+        throw Exception('バッジの保存に失敗しました');
+      }
       return updatedBadges;
     });
   }
 
   /// 特定のバッジタイプ・ランクを更新（獲得回数インクリメント）
+  ///
+  /// 保存に失敗した場合は例外をスローします。
   Future<void> updateBadgeCount(BadgeType type, BadgeRank rank) async {
+    // レースコンディション防止：loading設定前に現在の値をキャプチャ
+    final currentBadges = state.value ?? [];
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       final storageService = await ref.read(storageServiceProvider.future);
-      final currentBadges = state.value ?? [];
 
       // 既存バッジを探す
       final existingIndex = currentBadges.indexWhere(
@@ -70,7 +84,10 @@ class BadgesNotifier extends AsyncNotifier<List<Badge>> {
         updatedBadges = [...currentBadges, newBadge];
       }
 
-      await storageService.saveBadges(updatedBadges);
+      final success = await storageService.saveBadges(updatedBadges);
+      if (!success) {
+        throw Exception('バッジカウントの更新に失敗しました');
+      }
       return updatedBadges;
     });
   }

@@ -154,9 +154,19 @@
   - [x] startTimer() 関数実装
   - [x] stopTimer() 関数実装
 
-### 4.2 build_runner の実行
-- [ ] 4.2.1 `flutter pub run build_runner build` コマンド実行
-- [ ] 4.2.2 生成ファイルの確認
+### 4.2 Provider テスト作成
+- [ ] 4.2.1 storageProvider テストの作成と実行
+- [ ] 4.2.2 workRecordProvider テストの作成と実行
+- [ ] 4.2.3 categoryProvider テストの作成と実行
+- [ ] 4.2.4 userProgressProvider テストの作成と実行
+- [ ] 4.2.5 badgeProvider テストの作成と実行
+- [ ] 4.2.6 punchCardProvider テストの作成と実行
+- [ ] 4.2.7 timerProvider テストの作成と実行
+
+### 4.3 build_runner の実行
+- [ ] 4.3.1 `flutter pub run build_runner build` コマンド実行
+- [ ] 4.3.2 生成ファイルの確認
+- [ ] 4.3.3 Providersの最終チェック(テスト実行など)
 
 ---
 

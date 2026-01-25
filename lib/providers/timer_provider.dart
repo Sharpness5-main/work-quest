@@ -66,8 +66,12 @@ class TimerNotifier extends Notifier<TimerState> {
   }
 
   /// 現在の経過時間を取得する
+  ///
+  /// [timerDurationProvider] を使用することを推奨します。
+  /// このメソッドはプロバイダの state.elapsed を返します。
+  /// （コントローラの値とストリーム経由で同期された状態値の一貫性を保証）
   Duration getDuration() {
-    return _controller.getDuration();
+    return state.elapsed;
   }
 }
 

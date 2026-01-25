@@ -18,46 +18,64 @@ class WorkRecordsNotifier extends AsyncNotifier<List<WorkRecord>> {
   }
 
   /// 作業記録を追加
+  ///
+  /// 保存に失敗した場合は例外をスローします。
   Future<void> addWorkRecord(WorkRecord record) async {
+    // レースコンディション防止：loading設定前に現在の値をキャプチャ
+    final currentRecords = state.value ?? [];
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       final storageService = await ref.read(storageServiceProvider.future);
-      final currentRecords = state.value ?? [];
       final updatedRecords = [...currentRecords, record];
 
-      await storageService.saveRecords(updatedRecords);
+      final success = await storageService.saveRecords(updatedRecords);
+      if (!success) {
+        throw Exception('作業記録の保存に失敗しました');
+      }
       return updatedRecords;
     });
   }
 
   /// 作業記録を更新
+  ///
+  /// 保存に失敗した場合は例外をスローします。
   Future<void> updateWorkRecord(WorkRecord updatedRecord) async {
+    // レースコンディション防止：loading設定前に現在の値をキャプチャ
+    final currentRecords = state.value ?? [];
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       final storageService = await ref.read(storageServiceProvider.future);
-      final currentRecords = state.value ?? [];
       final updatedRecords = currentRecords
           .map(
             (record) => record.id == updatedRecord.id ? updatedRecord : record,
           )
           .toList();
 
-      await storageService.saveRecords(updatedRecords);
+      final success = await storageService.saveRecords(updatedRecords);
+      if (!success) {
+        throw Exception('作業記録の更新に失敗しました');
+      }
       return updatedRecords;
     });
   }
 
   /// 作業記録を削除
+  ///
+  /// 保存に失敗した場合は例外をスローします。
   Future<void> deleteWorkRecord(String recordId) async {
+    // レースコンディション防止：loading設定前に現在の値をキャプチャ
+    final currentRecords = state.value ?? [];
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       final storageService = await ref.read(storageServiceProvider.future);
-      final currentRecords = state.value ?? [];
       final updatedRecords = currentRecords
           .where((record) => record.id != recordId)
           .toList();
 
-      await storageService.saveRecords(updatedRecords);
+      final success = await storageService.saveRecords(updatedRecords);
+      if (!success) {
+        throw Exception('作業記録の削除に失敗しました');
+      }
       return updatedRecords;
     });
   }

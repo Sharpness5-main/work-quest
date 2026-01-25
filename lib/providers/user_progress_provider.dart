@@ -17,6 +17,7 @@ class UserProgressNotifier extends AsyncNotifier<UserProgress> {
     final progress = await storageService.loadProgress();
 
     // 初回起動時：デフォルトのUserProgressを作成
+    // 注意：レベルは0から開始（設計仕様に基づく。Lv0 = 0XP、Lv1 = 1000XP）
     if (progress == null) {
       final defaultProgress = UserProgress(
         xp: 0,
@@ -25,26 +26,38 @@ class UserProgressNotifier extends AsyncNotifier<UserProgress> {
         totalWorkTime: 0,
         lastWorkDate: DateTime.now(),
       );
-      await storageService.saveProgress(defaultProgress);
+      final success = await storageService.saveProgress(defaultProgress);
+      if (!success) {
+        throw Exception('初期進捗データの保存に失敗しました');
+      }
       return defaultProgress;
     }
     return progress;
   }
 
   /// 進捗情報を更新
+  ///
+  /// 保存に失敗した場合は例外をスローします。
   Future<void> updateProgress(UserProgress updatedProgress) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       final storageService = await ref.read(storageServiceProvider.future);
-      await storageService.saveProgress(updatedProgress);
+      final success = await storageService.saveProgress(updatedProgress);
+      if (!success) {
+        throw Exception('進捗情報の保存に失敗しました');
+      }
       return updatedProgress;
     });
   }
 
   /// XPを加算（利便性メソッド）
+  ///
+  /// 状態がloading/errorの場合は [StateError] をスローします。
   Future<void> addXp(int xpToAdd) async {
     final currentProgress = state.value;
-    if (currentProgress == null) return;
+    if (currentProgress == null) {
+      throw StateError('進捗データが読み込まれていません');
+    }
 
     final updatedProgress = currentProgress.copyWith(
       xp: currentProgress.xp + xpToAdd,
@@ -53,18 +66,26 @@ class UserProgressNotifier extends AsyncNotifier<UserProgress> {
   }
 
   /// レベルアップ（利便性メソッド）
+  ///
+  /// 状態がloading/errorの場合は [StateError] をスローします。
   Future<void> levelUp(int newLevel) async {
     final currentProgress = state.value;
-    if (currentProgress == null) return;
+    if (currentProgress == null) {
+      throw StateError('進捗データが読み込まれていません');
+    }
 
     final updatedProgress = currentProgress.copyWith(level: newLevel);
     await updateProgress(updatedProgress);
   }
 
   /// 連続日数を更新（利便性メソッド）
+  ///
+  /// 状態がloading/errorの場合は [StateError] をスローします。
   Future<void> updateStreak(int consecutiveDays, DateTime lastWorkDate) async {
     final currentProgress = state.value;
-    if (currentProgress == null) return;
+    if (currentProgress == null) {
+      throw StateError('進捗データが読み込まれていません');
+    }
 
     final updatedProgress = currentProgress.copyWith(
       consecutiveDays: consecutiveDays,
@@ -74,9 +95,13 @@ class UserProgressNotifier extends AsyncNotifier<UserProgress> {
   }
 
   /// 総作業時間を加算（利便性メソッド）
+  ///
+  /// 状態がloading/errorの場合は [StateError] をスローします。
   Future<void> addWorkTime(int timeToAdd) async {
     final currentProgress = state.value;
-    if (currentProgress == null) return;
+    if (currentProgress == null) {
+      throw StateError('進捗データが読み込まれていません');
+    }
 
     final updatedProgress = currentProgress.copyWith(
       totalWorkTime: currentProgress.totalWorkTime + timeToAdd,

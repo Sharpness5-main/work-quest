@@ -11,6 +11,11 @@ final punchCardProvider = AsyncNotifierProvider<PunchCardNotifier, PunchCard>(
   PunchCardNotifier.new,
 );
 
+/// PunchCardManagerのシングルトンインスタンス
+///
+/// ステートレスなマネージャーのため、毎回新規インスタンスを作成せずに再利用。
+final _punchCardManager = PunchCardManager();
+
 /// 今週のパンチカードを提供するプロバイダ
 ///
 /// PunchCardManagerを使用してリセット判定を行う。
@@ -19,10 +24,8 @@ final currentWeekPunchCardProvider = Provider<AsyncValue<PunchCard>>((ref) {
 
   return punchCardAsync.when(
     data: (punchCard) {
-      final manager = PunchCardManager();
-
       // リセットが必要な場合は、getCurrentWeekCardを使用
-      final currentCard = manager.getCurrentWeekCard(punchCard);
+      final currentCard = _punchCardManager.getCurrentWeekCard(punchCard);
       return AsyncValue.data(currentCard);
     },
     loading: () => const AsyncValue.loading(),
@@ -43,19 +46,28 @@ class PunchCardNotifier extends AsyncNotifier<PunchCard> {
   }
 
   /// パンチカードを更新
+  ///
+  /// 保存に失敗した場合は例外をスローします。
   Future<void> updatePunchCard(PunchCard updatedCard) async {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       final storageService = await ref.read(storageServiceProvider.future);
-      await storageService.savePunchCard(updatedCard);
+      final success = await storageService.savePunchCard(updatedCard);
+      if (!success) {
+        throw Exception('パンチカードの保存に失敗しました');
+      }
       return updatedCard;
     });
   }
 
   /// 必要に応じてパンチカードをリセット
+  ///
+  /// 状態がloading/errorの場合は [StateError] をスローします。
   Future<void> resetPunchCardIfNeeded() async {
     final currentCard = state.value;
-    if (currentCard == null) return;
+    if (currentCard == null) {
+      throw StateError('パンチカードが読み込まれていません');
+    }
 
     if (_manager.needsReset(currentCard.weekStartDate)) {
       final newCard = _manager.getCurrentWeekCard(currentCard);
@@ -64,10 +76,12 @@ class PunchCardNotifier extends AsyncNotifier<PunchCard> {
   }
 
   /// バッジをパンチカードに追加
+  ///
+  /// 状態がloading/errorの場合は [StateError] をスローします。
   Future<Map<String, dynamic>> addBadgeToPunchCard(Badge badge) async {
     final currentCard = state.value;
     if (currentCard == null) {
-      return {'success': false, 'slotIndex': null, 'bonusXp': 0};
+      throw StateError('パンチカードが読み込まれていません');
     }
 
     // リセットが必要な場合は先にリセット

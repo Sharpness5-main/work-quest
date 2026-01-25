@@ -18,29 +18,41 @@ class CategoriesNotifier extends AsyncNotifier<List<WorkCategory>> {
   }
 
   /// カテゴリを追加
+  ///
+  /// 保存に失敗した場合は例外をスローします。
   Future<void> addCategory(WorkCategory category) async {
+    // レースコンディション防止：loading設定前に現在の値をキャプチャ
+    final currentCategories = state.value ?? [];
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       final storageService = await ref.read(storageServiceProvider.future);
-      final currentCategories = state.value ?? [];
       final updatedCategories = [...currentCategories, category];
 
-      await storageService.saveCategories(updatedCategories);
+      final success = await storageService.saveCategories(updatedCategories);
+      if (!success) {
+        throw Exception('カテゴリの保存に失敗しました');
+      }
       return updatedCategories;
     });
   }
 
   /// カテゴリを削除
+  ///
+  /// 保存に失敗した場合は例外をスローします。
   Future<void> deleteCategory(String categoryId) async {
+    // レースコンディション防止：loading設定前に現在の値をキャプチャ
+    final currentCategories = state.value ?? [];
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       final storageService = await ref.read(storageServiceProvider.future);
-      final currentCategories = state.value ?? [];
       final updatedCategories = currentCategories
           .where((category) => category.id != categoryId)
           .toList();
 
-      await storageService.saveCategories(updatedCategories);
+      final success = await storageService.saveCategories(updatedCategories);
+      if (!success) {
+        throw Exception('カテゴリの削除に失敗しました');
+      }
       return updatedCategories;
     });
   }
