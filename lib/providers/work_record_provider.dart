@@ -20,6 +20,9 @@ class WorkRecordsNotifier extends AsyncNotifier<List<WorkRecord>> {
   /// 作業記録を追加
   ///
   /// 保存に失敗した場合は例外をスローします。
+  ///
+  /// 注意：このメソッドは並行呼び出しに対応していません。
+  /// 呼び出し側でWorkRecordのバリデーション（id重複、duration > 0等）を行ってください。
   Future<void> addWorkRecord(WorkRecord record) async {
     // レースコンディション防止：loading設定前に現在の値をキャプチャ
     final currentRecords = state.value ?? [];
@@ -39,6 +42,9 @@ class WorkRecordsNotifier extends AsyncNotifier<List<WorkRecord>> {
   /// 作業記録を更新
   ///
   /// 保存に失敗した場合は例外をスローします。
+  /// 対象レコードが存在しない場合、更新は行われません（サイレント）。
+  ///
+  /// 注意：このメソッドは並行呼び出しに対応していません。
   Future<void> updateWorkRecord(WorkRecord updatedRecord) async {
     // レースコンディション防止：loading設定前に現在の値をキャプチャ
     final currentRecords = state.value ?? [];
@@ -62,6 +68,9 @@ class WorkRecordsNotifier extends AsyncNotifier<List<WorkRecord>> {
   /// 作業記録を削除
   ///
   /// 保存に失敗した場合は例外をスローします。
+  /// 対象レコードが存在しない場合、削除は行われません（サイレント）。
+  ///
+  /// 注意：このメソッドは並行呼び出しに対応していません。
   Future<void> deleteWorkRecord(String recordId) async {
     // レースコンディション防止：loading設定前に現在の値をキャプチャ
     final currentRecords = state.value ?? [];

@@ -52,8 +52,16 @@ class UserProgressNotifier extends AsyncNotifier<UserProgress> {
 
   /// XPを加算（利便性メソッド）
   ///
+  /// [xpToAdd] は0以上である必要があります。
   /// 状態がloading/errorの場合は [StateError] をスローします。
+  ///
+  /// 注意：このメソッドは並行呼び出しに対応していません。
+  /// 複数の更新を同時に行う場合は、updateProgressを直接使用してください。
   Future<void> addXp(int xpToAdd) async {
+    if (xpToAdd < 0) {
+      throw ArgumentError.value(xpToAdd, 'xpToAdd', '0以上である必要があります');
+    }
+
     final currentProgress = state.value;
     if (currentProgress == null) {
       throw StateError('進捗データが読み込まれていません');
@@ -67,11 +75,26 @@ class UserProgressNotifier extends AsyncNotifier<UserProgress> {
 
   /// レベルアップ（利便性メソッド）
   ///
+  /// [newLevel] は0以上かつ現在のレベル以上である必要があります。
   /// 状態がloading/errorの場合は [StateError] をスローします。
+  ///
+  /// 注意：このメソッドは並行呼び出しに対応していません。
   Future<void> levelUp(int newLevel) async {
+    if (newLevel < 0) {
+      throw ArgumentError.value(newLevel, 'newLevel', '0以上である必要があります');
+    }
+
     final currentProgress = state.value;
     if (currentProgress == null) {
       throw StateError('進捗データが読み込まれていません');
+    }
+
+    if (newLevel < currentProgress.level) {
+      throw ArgumentError.value(
+        newLevel,
+        'newLevel',
+        '現在のレベル(${currentProgress.level})以上である必要があります',
+      );
     }
 
     final updatedProgress = currentProgress.copyWith(level: newLevel);
@@ -80,8 +103,19 @@ class UserProgressNotifier extends AsyncNotifier<UserProgress> {
 
   /// 連続日数を更新（利便性メソッド）
   ///
+  /// [consecutiveDays] は0以上である必要があります。
   /// 状態がloading/errorの場合は [StateError] をスローします。
+  ///
+  /// 注意：このメソッドは並行呼び出しに対応していません。
   Future<void> updateStreak(int consecutiveDays, DateTime lastWorkDate) async {
+    if (consecutiveDays < 0) {
+      throw ArgumentError.value(
+        consecutiveDays,
+        'consecutiveDays',
+        '0以上である必要があります',
+      );
+    }
+
     final currentProgress = state.value;
     if (currentProgress == null) {
       throw StateError('進捗データが読み込まれていません');
@@ -96,8 +130,15 @@ class UserProgressNotifier extends AsyncNotifier<UserProgress> {
 
   /// 総作業時間を加算（利便性メソッド）
   ///
+  /// [timeToAdd] は0以上である必要があります（秒単位）。
   /// 状態がloading/errorの場合は [StateError] をスローします。
+  ///
+  /// 注意：このメソッドは並行呼び出しに対応していません。
   Future<void> addWorkTime(int timeToAdd) async {
+    if (timeToAdd < 0) {
+      throw ArgumentError.value(timeToAdd, 'timeToAdd', '0以上である必要があります');
+    }
+
     final currentProgress = state.value;
     if (currentProgress == null) {
       throw StateError('進捗データが読み込まれていません');

@@ -20,6 +20,9 @@ class CategoriesNotifier extends AsyncNotifier<List<WorkCategory>> {
   /// カテゴリを追加
   ///
   /// 保存に失敗した場合は例外をスローします。
+  ///
+  /// 注意：このメソッドは並行呼び出しに対応していません。
+  /// 呼び出し側でWorkCategoryのバリデーション（id重複、name非空等）を行ってください。
   Future<void> addCategory(WorkCategory category) async {
     // レースコンディション防止：loading設定前に現在の値をキャプチャ
     final currentCategories = state.value ?? [];
@@ -39,6 +42,9 @@ class CategoriesNotifier extends AsyncNotifier<List<WorkCategory>> {
   /// カテゴリを削除
   ///
   /// 保存に失敗した場合は例外をスローします。
+  /// 対象カテゴリが存在しない場合、削除は行われません（サイレント）。
+  ///
+  /// 注意：このメソッドは並行呼び出しに対応していません。
   Future<void> deleteCategory(String categoryId) async {
     // レースコンディション防止：loading設定前に現在の値をキャプチャ
     final currentCategories = state.value ?? [];

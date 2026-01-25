@@ -3,6 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../controllers/timer_controller.dart';
 
 /// タイマーの状態を表すクラス
+///
+/// freezedを使用しない理由:
+/// - JSON永続化が不要（メモリ内のみで使用）
+/// - シンプルな同期状態で複雑な機能が不要
+/// - TimerControllerとの緊密な連携のため軽量実装を優先
 class TimerState {
   final Duration elapsed;
   final bool isRunning;

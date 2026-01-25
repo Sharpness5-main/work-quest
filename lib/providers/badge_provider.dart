@@ -32,6 +32,9 @@ class BadgesNotifier extends AsyncNotifier<List<Badge>> {
   /// バッジを追加
   ///
   /// 保存に失敗した場合は例外をスローします。
+  ///
+  /// 注意：このメソッドは並行呼び出しに対応していません。
+  /// 呼び出し側でBadgeのバリデーション（id重複、acquiredCount > 0等）を行ってください。
   Future<void> addBadge(Badge badge) async {
     // レースコンディション防止：loading設定前に現在の値をキャプチャ
     final currentBadges = state.value ?? [];
@@ -51,6 +54,9 @@ class BadgesNotifier extends AsyncNotifier<List<Badge>> {
   /// 特定のバッジタイプ・ランクを更新（獲得回数インクリメント）
   ///
   /// 保存に失敗した場合は例外をスローします。
+  /// 該当バッジが存在しない場合は新規作成されます。
+  ///
+  /// 注意：このメソッドは並行呼び出しに対応していません。
   Future<void> updateBadgeCount(BadgeType type, BadgeRank rank) async {
     // レースコンディション防止：loading設定前に現在の値をキャプチャ
     final currentBadges = state.value ?? [];
