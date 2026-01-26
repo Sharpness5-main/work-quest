@@ -135,8 +135,9 @@ void main() {
         await notifier.updatePunchCard(newCard);
 
         // Verify persistence
-        final storageService =
-            await container.read(storageServiceProvider.future);
+        final storageService = await container.read(
+          storageServiceProvider.future,
+        );
         final loaded = await storageService.loadPunchCard();
 
         expect(loaded!.filledCount, 1);
@@ -224,13 +225,15 @@ void main() {
         await container.read(punchCardProvider.future);
 
         for (int i = 0; i < 5; i++) {
-          await notifier.addBadgeToPunchCard(Badge(
-            id: 'badge_$i',
-            type: BadgeType.values[i % BadgeType.values.length],
-            rank: BadgeRank.bronze,
-            acquiredDate: DateTime(2026, 1, 26),
-            acquiredCount: 1,
-          ));
+          await notifier.addBadgeToPunchCard(
+            Badge(
+              id: 'badge_$i',
+              type: BadgeType.values[i % BadgeType.values.length],
+              rank: BadgeRank.bronze,
+              acquiredDate: DateTime(2026, 1, 26),
+              acquiredCount: 1,
+            ),
+          );
         }
 
         final punchCard = await container.read(punchCardProvider.future);
@@ -243,23 +246,27 @@ void main() {
 
         // Fill all 15 slots
         for (int i = 0; i < 15; i++) {
-          await notifier.addBadgeToPunchCard(Badge(
-            id: 'badge_$i',
-            type: BadgeType.values[i % BadgeType.values.length],
-            rank: BadgeRank.bronze,
-            acquiredDate: DateTime(2026, 1, 26),
-            acquiredCount: 1,
-          ));
+          await notifier.addBadgeToPunchCard(
+            Badge(
+              id: 'badge_$i',
+              type: BadgeType.values[i % BadgeType.values.length],
+              rank: BadgeRank.bronze,
+              acquiredDate: DateTime(2026, 1, 26),
+              acquiredCount: 1,
+            ),
+          );
         }
 
         // Try to add one more
-        final result = await notifier.addBadgeToPunchCard(Badge(
-          id: 'badge_overflow',
-          type: BadgeType.dailyWorker,
-          rank: BadgeRank.bronze,
-          acquiredDate: DateTime(2026, 1, 26),
-          acquiredCount: 1,
-        ));
+        final result = await notifier.addBadgeToPunchCard(
+          Badge(
+            id: 'badge_overflow',
+            type: BadgeType.dailyWorker,
+            rank: BadgeRank.bronze,
+            acquiredDate: DateTime(2026, 1, 26),
+            acquiredCount: 1,
+          ),
+        );
 
         expect(result['success'], false);
         expect(result['slotIndex'], isNull);
@@ -288,17 +295,20 @@ void main() {
         final notifier = container.read(punchCardProvider.notifier);
         await container.read(punchCardProvider.future);
 
-        await notifier.addBadgeToPunchCard(Badge(
-          id: 'badge_001',
-          type: BadgeType.dailyWorker,
-          rank: BadgeRank.bronze,
-          acquiredDate: DateTime(2026, 1, 26),
-          acquiredCount: 1,
-        ));
+        await notifier.addBadgeToPunchCard(
+          Badge(
+            id: 'badge_001',
+            type: BadgeType.dailyWorker,
+            rank: BadgeRank.bronze,
+            acquiredDate: DateTime(2026, 1, 26),
+            acquiredCount: 1,
+          ),
+        );
 
         // Verify persistence
-        final storageService =
-            await container.read(storageServiceProvider.future);
+        final storageService = await container.read(
+          storageServiceProvider.future,
+        );
         final loaded = await storageService.loadPunchCard();
 
         expect(loaded!.filledCount, 1);
@@ -312,21 +322,25 @@ void main() {
         await container.read(punchCardProvider.future);
 
         // Add badges
-        await notifier.addBadgeToPunchCard(Badge(
-          id: 'badge_001',
-          type: BadgeType.dailyWorker,
-          rank: BadgeRank.bronze,
-          acquiredDate: DateTime(2026, 1, 26),
-          acquiredCount: 1,
-        ));
+        await notifier.addBadgeToPunchCard(
+          Badge(
+            id: 'badge_001',
+            type: BadgeType.dailyWorker,
+            rank: BadgeRank.bronze,
+            acquiredDate: DateTime(2026, 1, 26),
+            acquiredCount: 1,
+          ),
+        );
 
-        await notifier.addBadgeToPunchCard(Badge(
-          id: 'badge_002',
-          type: BadgeType.longTime,
-          rank: BadgeRank.silver,
-          acquiredDate: DateTime(2026, 1, 26),
-          acquiredCount: 1,
-        ));
+        await notifier.addBadgeToPunchCard(
+          Badge(
+            id: 'badge_002',
+            type: BadgeType.longTime,
+            rank: BadgeRank.silver,
+            acquiredDate: DateTime(2026, 1, 26),
+            acquiredCount: 1,
+          ),
+        );
 
         // Check reset
         await notifier.resetPunchCardIfNeeded();

@@ -20,19 +20,22 @@ void main() {
 
     group('storageServiceProvider', () {
       test('should initialize and return StorageService', () async {
-        final storageService =
-            await container.read(storageServiceProvider.future);
+        final storageService = await container.read(
+          storageServiceProvider.future,
+        );
 
         expect(storageService, isA<StorageService>());
       });
 
-      test('should return the same instance when read multiple times',
-          () async {
-        final service1 = await container.read(storageServiceProvider.future);
-        final service2 = await container.read(storageServiceProvider.future);
+      test(
+        'should return the same instance when read multiple times',
+        () async {
+          final service1 = await container.read(storageServiceProvider.future);
+          final service2 = await container.read(storageServiceProvider.future);
 
-        expect(identical(service1, service2), true);
-      });
+          expect(identical(service1, service2), true);
+        },
+      );
 
       test('should be in loading state initially', () {
         final asyncValue = container.read(storageServiceProvider);
@@ -49,18 +52,21 @@ void main() {
         expect(asyncValue, isA<AsyncData<StorageService>>());
       });
 
-      test('should have functional StorageService after initialization',
-          () async {
-        final storageService =
-            await container.read(storageServiceProvider.future);
+      test(
+        'should have functional StorageService after initialization',
+        () async {
+          final storageService = await container.read(
+            storageServiceProvider.future,
+          );
 
-        // Test basic functionality
-        final records = await storageService.loadRecords();
-        expect(records, isEmpty);
+          // Test basic functionality
+          final records = await storageService.loadRecords();
+          expect(records, isEmpty);
 
-        final categories = await storageService.loadCategories();
-        expect(categories, isEmpty);
-      });
+          final categories = await storageService.loadCategories();
+          expect(categories, isEmpty);
+        },
+      );
     });
 
     group('StorageServiceNotifier', () {

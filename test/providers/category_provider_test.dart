@@ -60,23 +60,29 @@ void main() {
       test('should add multiple categories', () async {
         final notifier = container.read(categoriesProvider.notifier);
 
-        await notifier.addCategory(WorkCategory(
-          id: 'cat_001',
-          name: 'Programming',
-          createdAt: DateTime(2026, 1, 26),
-        ));
+        await notifier.addCategory(
+          WorkCategory(
+            id: 'cat_001',
+            name: 'Programming',
+            createdAt: DateTime(2026, 1, 26),
+          ),
+        );
 
-        await notifier.addCategory(WorkCategory(
-          id: 'cat_002',
-          name: 'Math',
-          createdAt: DateTime(2026, 1, 26),
-        ));
+        await notifier.addCategory(
+          WorkCategory(
+            id: 'cat_002',
+            name: 'Math',
+            createdAt: DateTime(2026, 1, 26),
+          ),
+        );
 
-        await notifier.addCategory(WorkCategory(
-          id: 'cat_003',
-          name: 'English',
-          createdAt: DateTime(2026, 1, 26),
-        ));
+        await notifier.addCategory(
+          WorkCategory(
+            id: 'cat_003',
+            name: 'English',
+            createdAt: DateTime(2026, 1, 26),
+          ),
+        );
 
         final categories = await container.read(categoriesProvider.future);
         expect(categories.length, 3);
@@ -84,15 +90,18 @@ void main() {
 
       test('should persist categories to storage', () async {
         final notifier = container.read(categoriesProvider.notifier);
-        await notifier.addCategory(WorkCategory(
-          id: 'cat_001',
-          name: 'Programming',
-          createdAt: DateTime(2026, 1, 26),
-        ));
+        await notifier.addCategory(
+          WorkCategory(
+            id: 'cat_001',
+            name: 'Programming',
+            createdAt: DateTime(2026, 1, 26),
+          ),
+        );
 
         // Verify persistence by loading from storage directly
-        final storageService =
-            await container.read(storageServiceProvider.future);
+        final storageService = await container.read(
+          storageServiceProvider.future,
+        );
         final loaded = await storageService.loadCategories();
 
         expect(loaded.length, 1);
@@ -112,11 +121,13 @@ void main() {
 
         // Clear states and add category
         states.clear();
-        await notifier.addCategory(WorkCategory(
-          id: 'cat_001',
-          name: 'Programming',
-          createdAt: DateTime(2026, 1, 26),
-        ));
+        await notifier.addCategory(
+          WorkCategory(
+            id: 'cat_001',
+            name: 'Programming',
+            createdAt: DateTime(2026, 1, 26),
+          ),
+        );
 
         // Should have loading -> data states
         expect(states.any((s) => s is AsyncLoading), true);
@@ -129,16 +140,20 @@ void main() {
         final notifier = container.read(categoriesProvider.notifier);
 
         // Add categories first
-        await notifier.addCategory(WorkCategory(
-          id: 'cat_001',
-          name: 'Programming',
-          createdAt: DateTime(2026, 1, 26),
-        ));
-        await notifier.addCategory(WorkCategory(
-          id: 'cat_002',
-          name: 'Math',
-          createdAt: DateTime(2026, 1, 26),
-        ));
+        await notifier.addCategory(
+          WorkCategory(
+            id: 'cat_001',
+            name: 'Programming',
+            createdAt: DateTime(2026, 1, 26),
+          ),
+        );
+        await notifier.addCategory(
+          WorkCategory(
+            id: 'cat_002',
+            name: 'Math',
+            createdAt: DateTime(2026, 1, 26),
+          ),
+        );
 
         // Delete one
         await notifier.deleteCategory('cat_001');
@@ -151,11 +166,13 @@ void main() {
       test('should handle deleting non-existent category silently', () async {
         final notifier = container.read(categoriesProvider.notifier);
 
-        await notifier.addCategory(WorkCategory(
-          id: 'cat_001',
-          name: 'Programming',
-          createdAt: DateTime(2026, 1, 26),
-        ));
+        await notifier.addCategory(
+          WorkCategory(
+            id: 'cat_001',
+            name: 'Programming',
+            createdAt: DateTime(2026, 1, 26),
+          ),
+        );
 
         // Try to delete non-existent category
         await notifier.deleteCategory('non_existent_id');
@@ -167,16 +184,19 @@ void main() {
       test('should persist deletion to storage', () async {
         final notifier = container.read(categoriesProvider.notifier);
 
-        await notifier.addCategory(WorkCategory(
-          id: 'cat_001',
-          name: 'Programming',
-          createdAt: DateTime(2026, 1, 26),
-        ));
+        await notifier.addCategory(
+          WorkCategory(
+            id: 'cat_001',
+            name: 'Programming',
+            createdAt: DateTime(2026, 1, 26),
+          ),
+        );
         await notifier.deleteCategory('cat_001');
 
         // Verify persistence
-        final storageService =
-            await container.read(storageServiceProvider.future);
+        final storageService = await container.read(
+          storageServiceProvider.future,
+        );
         final loaded = await storageService.loadCategories();
 
         expect(loaded, isEmpty);
@@ -185,16 +205,20 @@ void main() {
       test('should delete all categories one by one', () async {
         final notifier = container.read(categoriesProvider.notifier);
 
-        await notifier.addCategory(WorkCategory(
-          id: 'cat_001',
-          name: 'Programming',
-          createdAt: DateTime(2026, 1, 26),
-        ));
-        await notifier.addCategory(WorkCategory(
-          id: 'cat_002',
-          name: 'Math',
-          createdAt: DateTime(2026, 1, 26),
-        ));
+        await notifier.addCategory(
+          WorkCategory(
+            id: 'cat_001',
+            name: 'Programming',
+            createdAt: DateTime(2026, 1, 26),
+          ),
+        );
+        await notifier.addCategory(
+          WorkCategory(
+            id: 'cat_002',
+            name: 'Math',
+            createdAt: DateTime(2026, 1, 26),
+          ),
+        );
 
         await notifier.deleteCategory('cat_001');
         await notifier.deleteCategory('cat_002');
@@ -209,22 +233,28 @@ void main() {
         final notifier = container.read(categoriesProvider.notifier);
 
         // Add, delete, add sequence
-        await notifier.addCategory(WorkCategory(
-          id: 'cat_001',
-          name: 'A',
-          createdAt: DateTime(2026, 1, 26),
-        ));
-        await notifier.addCategory(WorkCategory(
-          id: 'cat_002',
-          name: 'B',
-          createdAt: DateTime(2026, 1, 26),
-        ));
+        await notifier.addCategory(
+          WorkCategory(
+            id: 'cat_001',
+            name: 'A',
+            createdAt: DateTime(2026, 1, 26),
+          ),
+        );
+        await notifier.addCategory(
+          WorkCategory(
+            id: 'cat_002',
+            name: 'B',
+            createdAt: DateTime(2026, 1, 26),
+          ),
+        );
         await notifier.deleteCategory('cat_001');
-        await notifier.addCategory(WorkCategory(
-          id: 'cat_003',
-          name: 'C',
-          createdAt: DateTime(2026, 1, 26),
-        ));
+        await notifier.addCategory(
+          WorkCategory(
+            id: 'cat_003',
+            name: 'C',
+            createdAt: DateTime(2026, 1, 26),
+          ),
+        );
 
         final categories = await container.read(categoriesProvider.future);
         expect(categories.length, 2);

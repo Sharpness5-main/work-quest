@@ -47,8 +47,9 @@ void main() {
         await container.read(userProgressProvider.future);
 
         // Verify persistence
-        final storageService =
-            await container.read(storageServiceProvider.future);
+        final storageService = await container.read(
+          storageServiceProvider.future,
+        );
         final loaded = await storageService.loadProgress();
 
         expect(loaded, isNotNull);
@@ -62,13 +63,15 @@ void main() {
         final notifier = container.read(userProgressProvider.notifier);
         await container.read(userProgressProvider.future);
 
-        await notifier.updateProgress(UserProgress(
-          xp: 5000,
-          level: 2,
-          consecutiveDays: 5,
-          totalWorkTime: 36000,
-          lastWorkDate: DateTime(2026, 1, 26),
-        ));
+        await notifier.updateProgress(
+          UserProgress(
+            xp: 5000,
+            level: 2,
+            consecutiveDays: 5,
+            totalWorkTime: 36000,
+            lastWorkDate: DateTime(2026, 1, 26),
+          ),
+        );
 
         final progress = await container.read(userProgressProvider.future);
         expect(progress.xp, 5000);
@@ -81,17 +84,20 @@ void main() {
         final notifier = container.read(userProgressProvider.notifier);
         await container.read(userProgressProvider.future);
 
-        await notifier.updateProgress(UserProgress(
-          xp: 10000,
-          level: 3,
-          consecutiveDays: 10,
-          totalWorkTime: 72000,
-          lastWorkDate: DateTime(2026, 1, 26),
-        ));
+        await notifier.updateProgress(
+          UserProgress(
+            xp: 10000,
+            level: 3,
+            consecutiveDays: 10,
+            totalWorkTime: 72000,
+            lastWorkDate: DateTime(2026, 1, 26),
+          ),
+        );
 
         // Verify persistence
-        final storageService =
-            await container.read(storageServiceProvider.future);
+        final storageService = await container.read(
+          storageServiceProvider.future,
+        );
         final loaded = await storageService.loadProgress();
 
         expect(loaded!.xp, 10000);
@@ -223,16 +229,18 @@ void main() {
         expect(progress.consecutiveDays, 0);
       });
 
-      test('should throw ArgumentError for negative consecutive days',
-          () async {
-        final notifier = container.read(userProgressProvider.notifier);
-        await container.read(userProgressProvider.future);
+      test(
+        'should throw ArgumentError for negative consecutive days',
+        () async {
+          final notifier = container.read(userProgressProvider.notifier);
+          await container.read(userProgressProvider.future);
 
-        expect(
-          () => notifier.updateStreak(-1, DateTime(2026, 1, 26)),
-          throwsA(isA<ArgumentError>()),
-        );
-      });
+          expect(
+            () => notifier.updateStreak(-1, DateTime(2026, 1, 26)),
+            throwsA(isA<ArgumentError>()),
+          );
+        },
+      );
     });
 
     group('UserProgressNotifier.addWorkTime', () {
@@ -305,8 +313,9 @@ void main() {
         await notifier.addWorkTime(36000);
 
         // Verify persistence
-        final storageService =
-            await container.read(storageServiceProvider.future);
+        final storageService = await container.read(
+          storageServiceProvider.future,
+        );
         final loaded = await storageService.loadProgress();
 
         expect(loaded!.xp, 5000);
