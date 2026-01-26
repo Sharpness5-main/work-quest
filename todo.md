@@ -126,37 +126,47 @@
 ## Phase 4: 状態管理（Riverpod）設定
 
 ### 4.1 Provider 定義
-- [ ] 4.1.1 `lib/providers/storage_provider.dart` 作成
-  - [ ] storageService プロバイダ定義
-- [ ] 4.1.2 `lib/providers/work_record_provider.dart` 作成
-  - [ ] workRecords（List<WorkRecord>） プロバイダ定義
-  - [ ] addWorkRecord() 関数実装
-  - [ ] updateWorkRecord() 関数実装
-  - [ ] deleteWorkRecord() 関数実装
-- [ ] 4.1.3 `lib/providers/category_provider.dart` 作成
-  - [ ] categories（List<WorkCategory>） プロバイダ定義
-  - [ ] addCategory() 関数実装
-  - [ ] deleteCategory() 関数実装
-- [ ] 4.1.4 `lib/providers/user_progress_provider.dart` 作成
-  - [ ] userProgress プロバイダ定義
-  - [ ] updateProgress() 関数実装
-- [ ] 4.1.5 `lib/providers/badge_provider.dart` 作成
-  - [ ] badges（List<Badge>） プロバイダ定義
-  - [ ] allBadges プロバイダ定義
-  - [ ] addBadge() 関数実装
-- [ ] 4.1.6 `lib/providers/punch_card_provider.dart` 作成
-  - [ ] punchCard プロバイダ定義
-  - [ ] currentWeekPunchCard プロバイダ定義
-  - [ ] resetPunchCardIfNeeded() 関数実装
-- [ ] 4.1.7 `lib/providers/timer_provider.dart` 作成
-  - [ ] timer プロバイダ定義
-  - [ ] timerDuration プロバイダ定義
-  - [ ] startTimer() 関数実装
-  - [ ] stopTimer() 関数実装
+- [x] 4.1.1 `lib/providers/storage_provider.dart` 作成
+  - [x] storageService プロバイダ定義
+- [x] 4.1.2 `lib/providers/work_record_provider.dart` 作成
+  - [x] workRecords（List<WorkRecord>） プロバイダ定義
+  - [x] addWorkRecord() 関数実装
+  - [x] updateWorkRecord() 関数実装
+  - [x] deleteWorkRecord() 関数実装
+- [x] 4.1.3 `lib/providers/category_provider.dart` 作成
+  - [x] categories（List<WorkCategory>） プロバイダ定義
+  - [x] addCategory() 関数実装
+  - [x] deleteCategory() 関数実装
+- [x] 4.1.4 `lib/providers/user_progress_provider.dart` 作成
+  - [x] userProgress プロバイダ定義
+  - [x] updateProgress() 関数実装
+- [x] 4.1.5 `lib/providers/badge_provider.dart` 作成
+  - [x] badges（List<Badge>） プロバイダ定義
+  - [x] allBadges プロバイダ定義
+  - [x] addBadge() 関数実装
+- [x] 4.1.6 `lib/providers/punch_card_provider.dart` 作成
+  - [x] punchCard プロバイダ定義
+  - [x] currentWeekPunchCard プロバイダ定義
+  - [x] resetPunchCardIfNeeded() 関数実装
+- [x] 4.1.7 `lib/providers/timer_provider.dart` 作成
+  - [x] timer プロバイダ定義
+  - [x] timerDuration プロバイダ定義
+  - [x] startTimer() 関数実装
+  - [x] stopTimer() 関数実装
 
-### 4.2 build_runner の実行
-- [ ] 4.2.1 `flutter pub run build_runner build` コマンド実行
-- [ ] 4.2.2 生成ファイルの確認
+### 4.2 Provider テスト作成
+- [ ] 4.2.1 storageProvider テストの作成と実行
+- [ ] 4.2.2 workRecordProvider テストの作成と実行
+- [ ] 4.2.3 categoryProvider テストの作成と実行
+- [ ] 4.2.4 userProgressProvider テストの作成と実行
+- [ ] 4.2.5 badgeProvider テストの作成と実行
+- [ ] 4.2.6 punchCardProvider テストの作成と実行
+- [ ] 4.2.7 timerProvider テストの作成と実行
+
+### 4.3 build_runner の実行
+- [ ] 4.3.1 `flutter pub run build_runner build` コマンド実行
+- [ ] 4.3.2 生成ファイルの確認
+- [ ] 4.3.3 Providersの最終チェック(テスト実行など)
 
 ---
 
