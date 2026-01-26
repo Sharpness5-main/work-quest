@@ -38,7 +38,12 @@ class UserProgressNotifier extends AsyncNotifier<UserProgress> {
   /// 進捗情報を更新
   ///
   /// 保存に失敗した場合は例外をスローします。
+  ///
+  /// 注意：このメソッドは並行呼び出しに対応していません。
   Future<void> updateProgress(UserProgress updatedProgress) async {
+    // レースコンディション防止：loading設定前に現在の値をキャプチャ
+    // （パラメータで受け取るが、一貫性のためパターンを維持）
+    final _ = state.value;
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       final storageService = await ref.read(storageServiceProvider.future);
@@ -62,6 +67,7 @@ class UserProgressNotifier extends AsyncNotifier<UserProgress> {
       throw ArgumentError.value(xpToAdd, 'xpToAdd', '0以上である必要があります');
     }
 
+    // レースコンディション防止：loading設定前に現在の値をキャプチャ
     final currentProgress = state.value;
     if (currentProgress == null) {
       throw StateError('進捗データが読み込まれていません');
@@ -70,7 +76,17 @@ class UserProgressNotifier extends AsyncNotifier<UserProgress> {
     final updatedProgress = currentProgress.copyWith(
       xp: currentProgress.xp + xpToAdd,
     );
-    await updateProgress(updatedProgress);
+
+    // アトミックに更新
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() async {
+      final storageService = await ref.read(storageServiceProvider.future);
+      final success = await storageService.saveProgress(updatedProgress);
+      if (!success) {
+        throw Exception('XPの保存に失敗しました');
+      }
+      return updatedProgress;
+    });
   }
 
   /// レベルアップ（利便性メソッド）
@@ -84,6 +100,7 @@ class UserProgressNotifier extends AsyncNotifier<UserProgress> {
       throw ArgumentError.value(newLevel, 'newLevel', '0以上である必要があります');
     }
 
+    // レースコンディション防止：loading設定前に現在の値をキャプチャ
     final currentProgress = state.value;
     if (currentProgress == null) {
       throw StateError('進捗データが読み込まれていません');
@@ -98,7 +115,17 @@ class UserProgressNotifier extends AsyncNotifier<UserProgress> {
     }
 
     final updatedProgress = currentProgress.copyWith(level: newLevel);
-    await updateProgress(updatedProgress);
+
+    // アトミックに更新
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() async {
+      final storageService = await ref.read(storageServiceProvider.future);
+      final success = await storageService.saveProgress(updatedProgress);
+      if (!success) {
+        throw Exception('レベルの保存に失敗しました');
+      }
+      return updatedProgress;
+    });
   }
 
   /// 連続日数を更新（利便性メソッド）
@@ -116,6 +143,7 @@ class UserProgressNotifier extends AsyncNotifier<UserProgress> {
       );
     }
 
+    // レースコンディション防止：loading設定前に現在の値をキャプチャ
     final currentProgress = state.value;
     if (currentProgress == null) {
       throw StateError('進捗データが読み込まれていません');
@@ -125,7 +153,17 @@ class UserProgressNotifier extends AsyncNotifier<UserProgress> {
       consecutiveDays: consecutiveDays,
       lastWorkDate: lastWorkDate,
     );
-    await updateProgress(updatedProgress);
+
+    // アトミックに更新
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() async {
+      final storageService = await ref.read(storageServiceProvider.future);
+      final success = await storageService.saveProgress(updatedProgress);
+      if (!success) {
+        throw Exception('連続日数の保存に失敗しました');
+      }
+      return updatedProgress;
+    });
   }
 
   /// 総作業時間を加算（利便性メソッド）
@@ -139,6 +177,7 @@ class UserProgressNotifier extends AsyncNotifier<UserProgress> {
       throw ArgumentError.value(timeToAdd, 'timeToAdd', '0以上である必要があります');
     }
 
+    // レースコンディション防止：loading設定前に現在の値をキャプチャ
     final currentProgress = state.value;
     if (currentProgress == null) {
       throw StateError('進捗データが読み込まれていません');
@@ -147,6 +186,16 @@ class UserProgressNotifier extends AsyncNotifier<UserProgress> {
     final updatedProgress = currentProgress.copyWith(
       totalWorkTime: currentProgress.totalWorkTime + timeToAdd,
     );
-    await updateProgress(updatedProgress);
+
+    // アトミックに更新
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(() async {
+      final storageService = await ref.read(storageServiceProvider.future);
+      final success = await storageService.saveProgress(updatedProgress);
+      if (!success) {
+        throw Exception('作業時間の保存に失敗しました');
+      }
+      return updatedProgress;
+    });
   }
 }

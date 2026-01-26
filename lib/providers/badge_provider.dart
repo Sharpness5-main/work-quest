@@ -12,9 +12,9 @@ final badgesProvider = AsyncNotifierProvider<BadgesNotifier, List<Badge>>(
 
 /// 全バッジ統計を提供するプロバイダ
 ///
-/// badgesProviderのエイリアス。セマンティックな明確さのために分離。
+/// badgesProviderの読み取り専用ラッパー。セマンティックな明確さのために分離。
 /// - badgesProvider: 現在のバッジリストへの直接アクセス（Notifier操作用）
-/// - allBadgesProvider: 統計表示用の読み取り専用アクセス（UI表示用）
+/// - allBadgesProvider: 統計表示用の読み取り専用ビュー（UI表示用）
 ///
 /// 将来的にフィルタリングや変換ロジックを追加する可能性があるため、
 /// 間接レイヤーとして維持。
@@ -80,11 +80,14 @@ class BadgesNotifier extends AsyncNotifier<List<Badge>> {
         updatedBadges[existingIndex] = updatedBadge;
       } else {
         // 新規バッジとして追加
+        // ID生成：タイムスタンプ + タイプ + ランクで一意性を確保
+        // （同一タイプ・ランクのバッジは1つしか存在しないため衝突しない）
+        final now = DateTime.now();
         final newBadge = Badge(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          id: '${now.millisecondsSinceEpoch}_${type.name}_${rank.name}',
           type: type,
           rank: rank,
-          acquiredDate: DateTime.now(),
+          acquiredDate: now,
           acquiredCount: 1,
         );
         updatedBadges = [...currentBadges, newBadge];
