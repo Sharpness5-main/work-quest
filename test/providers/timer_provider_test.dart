@@ -5,12 +5,12 @@ import 'package:work_quest/providers/timer_provider.dart';
 void main() {
   group('TimerProvider', () {
     late ProviderContainer container;
-    // auto-disposeプロバイダーをテスト中に維持するためのsubscription
+    // Subscription to keep the auto-dispose provider active during testing
     ProviderSubscription<TimerState>? subscription;
 
     setUp(() {
       container = ProviderContainer();
-      // プロバイダーを購読してauto-disposeを防ぐ
+      // Listen to the provider to prevent it from being auto-disposed during tests
       subscription = container.listen(timerProvider, (_, __) {});
     });
 
