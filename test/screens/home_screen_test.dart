@@ -115,10 +115,10 @@ void main() {
         await tester.pumpWidget(createTestableWidget());
         await tester.pumpAndSettle();
 
-        expect(find.text('Home'), findsOneWidget);
-        expect(find.text('Category'), findsOneWidget);
-        expect(find.text('History'), findsOneWidget);
-        expect(find.text('Progress'), findsOneWidget);
+        expect(find.text('ホーム'), findsOneWidget);
+        expect(find.text('カテゴリ'), findsWidgets); // ドロップダウンにも「カテゴリ」があるため
+        expect(find.text('履歴'), findsOneWidget);
+        expect(find.text('進捗'), findsOneWidget);
       });
 
       testWidgets('should display category section label', (tester) async {

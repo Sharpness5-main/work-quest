@@ -60,8 +60,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               if (!isRunning)
                 userProgressAsync.when(
                   data: (progress) => _buildXpLevelSection(context, progress),
-                  loading: () => const SizedBox(height: 120),
-                  error: (_, __) => const SizedBox(height: 120),
+                  loading: () => _buildLoadingPlaceholder(height: 120),
+                  error: (error, _) => _buildErrorWidget(
+                    message: '進捗データの読み込みに失敗しました',
+                    onRetry: () => ref.invalidate(userProgressProvider),
+                  ),
                 ),
               if (!isRunning) const SizedBox(height: 24),
 
@@ -70,8 +73,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 categoriesAsync.when(
                   data: (categories) =>
                       _buildCategorySection(context, categories),
-                  loading: () => const CircularProgressIndicator(),
-                  error: (_, __) => const Text('カテゴリ読み込みエラー'),
+                  loading: () => _buildLoadingPlaceholder(height: 80),
+                  error: (error, _) => _buildErrorWidget(
+                    message: 'カテゴリの読み込みに失敗しました',
+                    onRetry: () => ref.invalidate(categoriesProvider),
+                  ),
                 ),
               if (!isRunning) const SizedBox(height: 24),
 
@@ -86,6 +92,61 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ),
       bottomNavigationBar: _buildBottomNavigation(context),
+    );
+  }
+
+  /// ローディングプレースホルダー（一貫したローディング表示）
+  Widget _buildLoadingPlaceholder({required double height}) {
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: Colors.grey.shade200,
+        borderRadius: BorderRadius.zero,
+      ),
+      child: const Center(child: CircularProgressIndicator()),
+    );
+  }
+
+  /// エラー表示ウィジェット（リトライボタン付き）
+  Widget _buildErrorWidget({
+    required String message,
+    required VoidCallback onRetry,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.red.shade50,
+        border: Border.all(color: Colors.red.shade200),
+        borderRadius: BorderRadius.zero,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.error_outline, color: Colors.red.shade400, size: 32),
+          const SizedBox(height: 8),
+          Text(
+            message,
+            style: TextStyle(
+              fontFamily: 'MaruMonica',
+              color: Colors.red.shade700,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh),
+            label: const Text(
+              '再読み込み',
+              style: TextStyle(fontFamily: 'MaruMonica'),
+            ),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.red.shade700,
+              side: BorderSide(color: Colors.red.shade400),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -243,6 +304,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     BuildContext context,
     List<WorkCategory> categories,
   ) {
+    // カテゴリが空の場合、選択をリセット
+    if (categories.isEmpty && _selectedCategoryId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() {
+            _selectedCategoryId = null;
+          });
+        }
+      });
+    }
+
+    // 選択中のカテゴリがリストに存在しない場合もリセット
+    if (_selectedCategoryId != null &&
+        categories.isNotEmpty &&
+        !categories.any((c) => c.id == _selectedCategoryId)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() {
+            _selectedCategoryId = null;
+          });
+        }
+      });
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -431,14 +516,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       type: BottomNavigationBarType.fixed,
       selectedItemColor: const Color(0xFF287DFF),
       unselectedItemColor: Colors.grey,
+      selectedLabelStyle: const TextStyle(fontFamily: 'MaruMonica'),
+      unselectedLabelStyle: const TextStyle(fontFamily: 'MaruMonica'),
       items: const [
-        BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-        BottomNavigationBarItem(icon: Icon(Icons.category), label: 'Category'),
-        BottomNavigationBarItem(icon: Icon(Icons.history), label: 'History'),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.trending_up),
-          label: 'Progress',
-        ),
+        BottomNavigationBarItem(icon: Icon(Icons.home), label: 'ホーム'),
+        BottomNavigationBarItem(icon: Icon(Icons.category), label: 'カテゴリ'),
+        BottomNavigationBarItem(icon: Icon(Icons.history), label: '履歴'),
+        BottomNavigationBarItem(icon: Icon(Icons.trending_up), label: '進捗'),
       ],
       currentIndex: 0,
       onTap: (index) {
