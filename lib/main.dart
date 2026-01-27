@@ -6,11 +6,7 @@ import 'screens/home_screen.dart';
 void main() {
   // システムロケールを日本語に設定
   Intl.defaultLocale = 'ja_JP';
-  runApp(
-    const ProviderScope(
-      child: WorkQuestApp(),
-    ),
-  );
+  runApp(const ProviderScope(child: WorkQuestApp()));
 }
 
 /// Work Quest - メインアプリケーション
@@ -27,7 +23,7 @@ class WorkQuestApp extends StatelessWidget {
       theme: ThemeData(
         // Primary color: Work Quest のテーマカラー（青系）
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2196F3),
+          seedColor: const Color(0xFF287DFF),
           brightness: Brightness.light,
         ),
         useMaterial3: true,
@@ -50,20 +46,14 @@ class WorkQuestApp extends StatelessWidget {
             fontWeight: FontWeight.w600,
             fontFamily: 'MaruMonica',
           ),
-          bodyLarge: TextStyle(
-            fontSize: 16,
-            fontFamily: 'MaruMonica',
-          ),
-          bodyMedium: TextStyle(
-            fontSize: 14,
-            fontFamily: 'MaruMonica',
-          ),
+          bodyLarge: TextStyle(fontSize: 16, fontFamily: 'MaruMonica'),
+          bodyMedium: TextStyle(fontSize: 14, fontFamily: 'MaruMonica'),
         ),
       ),
       darkTheme: ThemeData(
         // ダークモード設定（オプション）
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2196F3),
+          seedColor: const Color(0xFF287DFF),
           brightness: Brightness.dark,
         ),
         useMaterial3: true,
@@ -85,14 +75,8 @@ class WorkQuestApp extends StatelessWidget {
             fontWeight: FontWeight.w600,
             fontFamily: 'MaruMonica',
           ),
-          bodyLarge: TextStyle(
-            fontSize: 16,
-            fontFamily: 'MaruMonica',
-          ),
-          bodyMedium: TextStyle(
-            fontSize: 14,
-            fontFamily: 'MaruMonica',
-          ),
+          bodyLarge: TextStyle(fontSize: 16, fontFamily: 'MaruMonica'),
+          bodyMedium: TextStyle(fontSize: 14, fontFamily: 'MaruMonica'),
         ),
       ),
       themeMode: ThemeMode.light, // ライトモードを使用
