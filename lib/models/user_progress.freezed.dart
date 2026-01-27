@@ -15,7 +15,12 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$UserProgress {
 
- int get xp; int get level; int get consecutiveDays; int get totalWorkTime; DateTime get lastWorkDate;
+/// Total experience points accumulated by the user.
+ int get xp;/// The user's current level, derived from their accumulated experience.
+ int get level;/// Number of consecutive days the user has worked (streak counter).
+ int get consecutiveDays;/// Cumulative amount of time the user has spent working, in seconds.
+ int get totalWorkTime;/// Date and time of the user's most recent work session.
+ DateTime get lastWorkDate;
 /// Create a copy of UserProgress
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -216,10 +221,15 @@ class _UserProgress implements UserProgress {
   const _UserProgress({required this.xp, required this.level, required this.consecutiveDays, required this.totalWorkTime, required this.lastWorkDate});
   factory _UserProgress.fromJson(Map<String, dynamic> json) => _$UserProgressFromJson(json);
 
+/// Total experience points accumulated by the user.
 @override final  int xp;
+/// The user's current level, derived from their accumulated experience.
 @override final  int level;
+/// Number of consecutive days the user has worked (streak counter).
 @override final  int consecutiveDays;
+/// Cumulative amount of time the user has spent working, in seconds.
 @override final  int totalWorkTime;
+/// Date and time of the user's most recent work session.
 @override final  DateTime lastWorkDate;
 
 /// Create a copy of UserProgress
