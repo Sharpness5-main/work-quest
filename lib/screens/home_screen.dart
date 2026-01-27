@@ -5,6 +5,7 @@ import '../providers/user_progress_provider.dart';
 import '../providers/category_provider.dart';
 import '../controllers/xp_calculator.dart';
 import '../models/user_progress.dart';
+import '../models/work_category.dart';
 
 /// S1: ホーム画面（作業計測）
 ///
@@ -22,13 +23,21 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  /// 選択中のカテゴリID
   String? _selectedCategoryId;
+
+  /// 作業中のカテゴリID（タイマー開始時に保存、停止時にS1.5へ渡す）
+  // ignore: unused_field - S1.5実装時に使用予定
+  String? _workingCategoryId;
+
+  /// XP計算機（ビルドごとの再作成を避ける）
+  static final _xpCalculator = XPCalculator();
 
   @override
   Widget build(BuildContext context) {
     final timerState = ref.watch(timerProvider);
-    final timerDuration = ref.watch(timerDurationProvider);
     final isRunning = timerState.isRunning;
+    final timerDuration = timerState.elapsed;
     final userProgressAsync = ref.watch(userProgressProvider);
     final categoriesAsync = ref.watch(categoriesProvider);
 
@@ -59,10 +68,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               // 作業内容選択セクション
               if (!isRunning)
                 categoriesAsync.when(
-                  data: (categories) => _buildCategorySection(
-                    context,
-                    categories.map((c) => c.name).toList(),
-                  ),
+                  data: (categories) =>
+                      _buildCategorySection(context, categories),
                   loading: () => const CircularProgressIndicator(),
                   error: (_, __) => const Text('カテゴリ読み込みエラー'),
                 ),
@@ -84,11 +91,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   /// XP・レベル表示セクション
   Widget _buildXpLevelSection(BuildContext context, UserProgress userProgress) {
-    final xpCalc = XPCalculator();
-    final nextLevelXp = xpCalc.calculateNextLevelXp(userProgress.level + 1);
+    final nextLevelXp = _xpCalculator.calculateNextLevelXp(
+      userProgress.level + 1,
+    );
     final currentLevelXp = userProgress.level == 0
         ? 0
-        : xpCalc.calculateNextLevelXp(userProgress.level);
+        : _xpCalculator.calculateNextLevelXp(userProgress.level);
     final xpInLevel = userProgress.xp - currentLevelXp;
     final xpNeeded = nextLevelXp - currentLevelXp;
     final progressValue = xpInLevel / xpNeeded;
@@ -154,13 +162,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
           const SizedBox(height: 8),
           // プログレスバー（平行四辺形風）
-          _buildProgressBar(
-            context,
-            progressValue,
-            xpInLevel,
-            xpNeeded,
-            userProgress.level,
-          ),
+          _buildProgressBar(context, progressValue, xpInLevel, xpNeeded),
         ],
       ),
     );
@@ -172,7 +174,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     double progress,
     int currentXp,
     int neededXp,
-    int level,
   ) {
     return Column(
       children: [
@@ -238,7 +239,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// 作業内容選択セクション
-  Widget _buildCategorySection(BuildContext context, List<String> categories) {
+  Widget _buildCategorySection(
+    BuildContext context,
+    List<WorkCategory> categories,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -281,9 +285,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ]
                 : categories.map((category) {
                     return DropdownMenuItem(
-                      value: category,
+                      value: category.id, // IDを値として使用
                       child: Text(
-                        category,
+                        category.name, // 名前を表示
                         style: const TextStyle(fontFamily: 'MaruMonica'),
                       ),
                     );
@@ -376,6 +380,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           );
                           return;
                         }
+                        // 作業中のカテゴリIDを保存
+                        _workingCategoryId = _selectedCategoryId;
                         ref.read(timerProvider.notifier).startTimer();
                       },
                 icon: const Icon(Icons.play_arrow),
