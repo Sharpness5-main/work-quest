@@ -164,9 +164,9 @@
 - [x] 4.2.7 timerProvider テストの作成と実行
 
 ### 4.3 build_runner の実行
-- [ ] 4.3.1 `flutter pub run build_runner build` コマンド実行
-- [ ] 4.3.2 生成ファイルの確認
-- [ ] 4.3.3 Providersの最終チェック(テスト実行など)
+- [x] 4.3.1 `flutter pub run build_runner build` コマンド実行（手動定義プロバイダのため不要と判断）
+- [x] 4.3.2 生成ファイルの確認（*.g.dartファイルは生成不要）
+- [x] 4.3.3 Providersの最終チェック(テスト実行など)
 
 ---
 
