@@ -6,6 +6,7 @@ import '../providers/category_provider.dart';
 import '../controllers/xp_calculator.dart';
 import '../models/user_progress.dart';
 import '../models/work_category.dart';
+import 'result_screen.dart';
 
 /// S1: ホーム画面（作業計測）
 ///
@@ -27,7 +28,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   String? _selectedCategoryId;
 
   /// 作業中のカテゴリID（タイマー開始時に保存、停止時にS1.5へ渡す）
-  // ignore: unused_field - S1.5実装時に使用予定
   String? _workingCategoryId;
 
   /// XP計算機（ビルドごとの再作成を避ける）
@@ -82,7 +82,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               if (!isRunning) const SizedBox(height: 24),
 
               // タイマー表示セクション
-              _buildTimerSection(context, timerDuration, isRunning),
+              _buildTimerSection(
+                context,
+                timerDuration,
+                isRunning,
+                categoriesAsync.value ?? [],
+              ),
               const SizedBox(height: 32),
 
               // 開始/停止ボタン
@@ -406,9 +411,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     BuildContext context,
     Duration duration,
     bool isRunning,
+    List<WorkCategory> categories,
   ) {
     final minutes = duration.inMinutes.toString().padLeft(2, '0');
     final seconds = (duration.inSeconds % 60).toString().padLeft(2, '0');
+
+    // 作業中のカテゴリ名を取得
+    String? workingCategoryName;
+    if (isRunning && _workingCategoryId != null) {
+      final category = categories.firstWhere(
+        (c) => c.id == _workingCategoryId,
+        orElse: () =>
+            WorkCategory(id: '', name: '不明なカテゴリ', createdAt: DateTime.now()),
+      );
+      workingCategoryName = category.name;
+    }
+
+    // 開始時刻を計算
+    final startTime = DateTime.now().subtract(duration);
+    final startTimeString =
+        '${startTime.hour.toString().padLeft(2, '0')}:${startTime.minute.toString().padLeft(2, '0')}';
 
     return Center(
       child: Container(
@@ -433,6 +455,48 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               'Elapsed Time',
               style: TextStyle(color: Colors.grey, fontFamily: 'MaruMonica'),
             ),
+            // 作業中は作業内容と開始時間を表示
+            if (isRunning && workingCategoryName != null) ...[
+              const SizedBox(height: 24),
+              const Divider(color: Color(0xFF287DFF), thickness: 1),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.category,
+                    color: Color(0xFF287DFF),
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    workingCategoryName,
+                    style: const TextStyle(
+                      color: Color(0xFF287DFF),
+                      fontFamily: 'MaruMonica',
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.schedule, color: Colors.grey, size: 18),
+                  const SizedBox(width: 8),
+                  Text(
+                    '開始: $startTimeString',
+                    style: const TextStyle(
+                      color: Colors.grey,
+                      fontFamily: 'MaruMonica',
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
@@ -488,8 +552,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 onPressed: !isRunning
                     ? null
                     : () {
+                        // タイマーを停止
+                        final timerState = ref.read(timerProvider);
+                        final durationSeconds = timerState.elapsed.inSeconds;
+                        final endTime = DateTime.now();
+                        // 開始時刻を計算（終了時刻 - 経過時間）
+                        final startTime = endTime.subtract(
+                          Duration(seconds: durationSeconds),
+                        );
                         ref.read(timerProvider.notifier).stopTimer();
-                        // TODO: S1.5（結果確認画面）に遷移
+
+                        // カテゴリ情報を取得
+                        final categories =
+                            ref.read(categoriesProvider).value ?? [];
+                        final categoryId = _workingCategoryId ?? '';
+                        final category = categories.firstWhere(
+                          (c) => c.id == categoryId,
+                          orElse: () => WorkCategory(
+                            id: '',
+                            name: '不明なカテゴリ',
+                            createdAt: DateTime.now(),
+                          ),
+                        );
+
+                        // S1.5（結果確認画面）に遷移
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => ResultScreen(
+                              params: ResultScreenParams(
+                                categoryId: categoryId,
+                                categoryName: category.name,
+                                durationSeconds: durationSeconds,
+                                startTime: startTime,
+                                endTime: endTime,
+                              ),
+                            ),
+                          ),
+                        );
                       },
                 icon: const Icon(Icons.stop),
                 label: const Text(
