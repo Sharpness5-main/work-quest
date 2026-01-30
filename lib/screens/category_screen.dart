@@ -41,6 +41,17 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
       return;
     }
 
+    // 文字数制限チェック（全角文字=2文字分、半角文字=1文字分として計算）
+    int charPoints = 0;
+    for (final rune in name.runes) {
+      charPoints += rune > 0xFF ? 2 : 1; // 全角は2ポイント、半角は1ポイント
+    }
+
+    if (charPoints > 30) {
+      _showSnackBar('カテゴリ名が長すぎます（全角15文字または半角30文字相当まで）', isError: true);
+      return;
+    }
+
     // 重複チェック
     final categories = ref.read(categoriesProvider).value ?? [];
     final isDuplicate = categories.any((c) => c.name == name);
@@ -142,12 +153,14 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
         title: const Text('作業内容管理', style: TextStyle(fontFamily: 'MaruMonica')),
         elevation: 0,
         backgroundColor: const Color(0xFF287DFF), // 青色
+        automaticallyImplyLeading: false, // 戻るボタンを非表示
       ),
       body: categoriesAsync.when(
         data: (categories) => _buildContent(categories),
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => _buildErrorWidget(error.toString()),
       ),
+      bottomNavigationBar: _buildBottomNavigation(context),
     );
   }
 
@@ -207,6 +220,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
       itemBuilder: (context, index) {
         final category = categories[index];
         return ListTile(
+          key: ValueKey(category.id), // Keyを追加してウィジェットを正しく追跡
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
             vertical: 8,
@@ -263,6 +277,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
             TextField(
               controller: _nameController,
               focusNode: _focusNode,
+              maxLength: 30,
               decoration: InputDecoration(
                 labelText: '新しいカテゴリ',
                 labelStyle: const TextStyle(fontFamily: 'MaruMonica'),
@@ -270,6 +285,12 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
                 hintStyle: TextStyle(
                   fontFamily: 'MaruMonica',
                   color: Colors.grey.shade400,
+                ),
+                helperText: '日本語は15文字、英語は30文字まで',
+                helperStyle: TextStyle(
+                  fontFamily: 'MaruMonica',
+                  fontSize: 12,
+                  color: Colors.grey.shade600,
                 ),
                 border: const OutlineInputBorder(
                   borderRadius: BorderRadius.zero, // 角ばったデザイン
@@ -353,6 +374,52 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  /// ボトムナビゲーション
+  Widget _buildBottomNavigation(BuildContext context) {
+    return BottomNavigationBar(
+      type: BottomNavigationBarType.fixed,
+      selectedItemColor: const Color(0xFF287DFF),
+      unselectedItemColor: Colors.grey,
+      selectedLabelStyle: const TextStyle(fontFamily: 'MaruMonica'),
+      unselectedLabelStyle: const TextStyle(fontFamily: 'MaruMonica'),
+      items: const [
+        BottomNavigationBarItem(icon: Icon(Icons.home), label: 'ホーム'),
+        BottomNavigationBarItem(icon: Icon(Icons.category), label: 'カテゴリ'),
+        BottomNavigationBarItem(icon: Icon(Icons.history), label: '履歴'),
+        BottomNavigationBarItem(icon: Icon(Icons.trending_up), label: '進捗'),
+      ],
+      currentIndex: 1, // カテゴリ画面を選択状態に
+      onTap: (index) {
+        if (index == 0) {
+          // S1（ホーム画面）に戻る
+          Navigator.pop(context);
+        } else if (index == 1) {
+          // S2（カテゴリ画面） - 現在の画面なので何もしない
+        } else if (index == 2) {
+          // TODO: S3（作業履歴画面）
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                '作業履歴画面は準備中です',
+                style: TextStyle(fontFamily: 'MaruMonica'),
+              ),
+            ),
+          );
+        } else if (index == 3) {
+          // TODO: S5（進捗確認画面）
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                '進捗確認画面は準備中です',
+                style: TextStyle(fontFamily: 'MaruMonica'),
+              ),
+            ),
+          );
+        }
+      },
     );
   }
 }
