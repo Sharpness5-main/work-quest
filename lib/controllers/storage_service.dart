@@ -83,12 +83,17 @@ class StorageService {
   }
 
   /// Load work categories from SharedPreferences
+  ///
+  /// 初回起動時（カテゴリが保存されていない場合）はデフォルトカテゴリを返します。
   Future<List<WorkCategory>> loadCategories() async {
     _ensureInitialized();
     try {
       final jsonString = _prefs.getString(_categoriesKey);
       if (jsonString == null) {
-        return [];
+        // 初回起動時：デフォルトカテゴリを作成して保存
+        final defaultCategories = _createDefaultCategories();
+        await saveCategories(defaultCategories);
+        return defaultCategories;
       }
 
       final jsonList = jsonDecode(jsonString) as List<dynamic>;
@@ -99,6 +104,18 @@ class StorageService {
       debugPrint('StorageService: Error loading categories: $e');
       return [];
     }
+  }
+
+  /// デフォルトカテゴリを作成
+  List<WorkCategory> _createDefaultCategories() {
+    final now = DateTime.now();
+    return [
+      WorkCategory(id: 'default_work', name: '仕事', createdAt: now),
+      WorkCategory(id: 'default_study', name: '勉強', createdAt: now),
+      WorkCategory(id: 'default_exercise', name: '運動', createdAt: now),
+      WorkCategory(id: 'default_hobby', name: '趣味', createdAt: now),
+      WorkCategory(id: 'default_other', name: 'その他', createdAt: now),
+    ];
   }
 
   // ============== UserProgress Methods ==============
