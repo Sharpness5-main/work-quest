@@ -210,11 +210,13 @@ void main() {
     });
 
     group('Progress Info Tests', () {
-      testWidgets('should display next level XP info', (tester) async {
+      testWidgets('should display level and XP info', (tester) async {
         await tester.pumpWidget(createTestableWidget());
         await tester.pumpAndSettle();
 
-        expect(find.textContaining('次のレベルまで:'), findsOneWidget);
+        // 「Level」と「あと:」が含まれるテキストを確認
+        expect(find.textContaining('Level'), findsWidgets);
+        expect(find.textContaining('あと:'), findsOneWidget);
       });
 
       testWidgets('should display progress bar', (tester) async {

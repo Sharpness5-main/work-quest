@@ -91,6 +91,12 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   /// 保存完了フラグ
   bool _isSaved = false;
 
+  /// データ読み込みリトライカウンター
+  int _retryCount = 0;
+
+  /// 最大リトライ回数
+  static const int _maxRetries = 10;
+
   /// アニメーションコントローラ（バッジフェードイン用）
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
@@ -133,6 +139,24 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     final punchCard = punchCardAsync.value;
 
     if (userProgress == null || punchCard == null) {
+      // リトライ回数をチェック
+      _retryCount++;
+      if (_retryCount >= _maxRetries) {
+        // 最大リトライ回数に達した場合はエラー表示
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'データの読み込みに失敗しました。アプリを再起動してください。',
+                style: TextStyle(fontFamily: 'MaruMonica'),
+              ),
+              backgroundColor: Colors.red,
+              duration: Duration(seconds: 5),
+            ),
+          );
+        }
+        return;
+      }
       // データが読み込まれていない場合は少し待って再試行
       await Future.delayed(const Duration(milliseconds: 100));
       if (mounted) {
@@ -238,13 +262,19 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
       // 4. ユーザー進捗を更新
       final currentProgress = ref.read(userProgressProvider).value;
       if (currentProgress != null) {
+        // 連続日数の計算：lastWorkDateと比較して判定
+        final newConsecutiveDays = _calculateConsecutiveDays(
+          currentProgress.lastWorkDate,
+          currentProgress.consecutiveDays,
+        );
+
         final updatedProgress = currentProgress.copyWith(
           xp: currentProgress.xp + breakdown.totalXp,
           level: _newLevel,
           totalWorkTime:
               currentProgress.totalWorkTime + widget.params.durationSeconds,
-          consecutiveDays: currentProgress.consecutiveDays + 1,
-          lastWorkDate: DateTime.now(),
+          consecutiveDays: newConsecutiveDays,
+          lastWorkDate: widget.params.startTime,
         );
         await ref
             .read(userProgressProvider.notifier)
@@ -271,6 +301,44 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
           ),
         );
       }
+    }
+  }
+
+  /// 連続日数を計算
+  ///
+  /// lastWorkDateと現在の作業日を比較して、連続日数を適切に計算します。
+  /// - 昨日作業した場合: +1（ストリーク継続）
+  /// - 今日既に作業した場合: 維持（同日なので変更なし）
+  /// - それ以外（2日以上前）: 1にリセット（ストリーク途切れ）
+  int _calculateConsecutiveDays(DateTime? lastWorkDate, int currentStreak) {
+    final workDate = DateTime(
+      widget.params.startTime.year,
+      widget.params.startTime.month,
+      widget.params.startTime.day,
+    );
+
+    if (lastWorkDate == null) {
+      // 初回作業
+      return 1;
+    }
+
+    final lastDate = DateTime(
+      lastWorkDate.year,
+      lastWorkDate.month,
+      lastWorkDate.day,
+    );
+
+    final difference = workDate.difference(lastDate).inDays;
+
+    if (difference == 0) {
+      // 同日: ストリーク維持
+      return currentStreak;
+    } else if (difference == 1) {
+      // 翌日: ストリーク継続（+1）
+      return currentStreak + 1;
+    } else {
+      // 2日以上空いた: ストリークリセット
+      return 1;
     }
   }
 
@@ -320,9 +388,13 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
       earnedBadges.add(longTimeBadge);
     }
 
-    // ストリーク判定（連続日数 + 1 として計算、10分以上作業が条件、1日1回）
+    // ストリーク判定（10分以上作業が条件、1日1回）
     if (duration >= 600) {
-      final newConsecutiveDays = userProgress.consecutiveDays + 1;
+      // 連続日数を計算（lastWorkDateと比較）
+      final newConsecutiveDays = _calculateConsecutiveDays(
+        userProgress.lastWorkDate,
+        userProgress.consecutiveDays,
+      );
       final streakBadge = _badgeManager.checkStreak(newConsecutiveDays);
       if (streakBadge != null &&
           !workDateBadgeTypes.contains(BadgeType.streak)) {
@@ -330,11 +402,11 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
       }
     }
 
-    // ナイター判定（20:00-0:00、条件を満たせば毎回獲得可能）
-    final hour = widget.params.endTime.hour;
-    if (hour >= 20 || hour == 0) {
+    // ナイター判定（20:00-0:00に開始、条件を満たせば毎回獲得可能）
+    final startHour = widget.params.startTime.hour;
+    if (startHour >= 20 || startHour == 0) {
       final nighterBadge = _badgeManager.checkNighter(
-        widget.params.endTime,
+        widget.params.startTime,
         duration,
       );
       if (nighterBadge != null) {
@@ -342,10 +414,10 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
       }
     }
 
-    // モーニング判定（5:00-9:00、条件を満たせば毎回獲得可能）
-    if (hour >= 5 && hour < 9) {
+    // モーニング判定（5:00-9:00に開始、条件を満たせば毎回獲得可能）
+    if (startHour >= 5 && startHour < 9) {
       final morningsBadge = _badgeManager.checkMornings(
-        widget.params.endTime,
+        widget.params.startTime,
         duration,
       );
       if (morningsBadge != null) {
