@@ -39,42 +39,6 @@ class CategoriesNotifier extends AsyncNotifier<List<WorkCategory>> {
     });
   }
 
-  /// カテゴリを更新
-  ///
-  /// 保存に失敗した場合は例外をスローします。
-  /// 対象カテゴリが存在しない場合、例外をスローします。
-  ///
-  /// 注意：このメソッドは並行呼び出しに対応していません。
-  Future<void> updateCategory(WorkCategory updatedCategory) async {
-    // レースコンディション防止：現在の値をキャプチャ
-    final currentCategories = state.value ?? [];
-
-    // カテゴリが存在するかチェック
-    final existingIndex = currentCategories.indexWhere(
-      (c) => c.id == updatedCategory.id,
-    );
-    if (existingIndex == -1) {
-      throw Exception('更新対象のカテゴリが見つかりません');
-    }
-
-    // loading状態をスキップして直接更新（再構築を最小化）
-    final updatedCategories = List<WorkCategory>.from(currentCategories);
-    updatedCategories[existingIndex] = updatedCategory;
-
-    try {
-      final storageService = await ref.read(storageServiceProvider.future);
-      final success = await storageService.saveCategories(updatedCategories);
-      if (!success) {
-        throw Exception('カテゴリの更新に失敗しました');
-      }
-      // 保存成功後に状態を更新
-      state = AsyncValue.data(updatedCategories);
-    } catch (e) {
-      state = AsyncValue.error(e, StackTrace.current);
-      rethrow;
-    }
-  }
-
   /// カテゴリを削除
   ///
   /// 保存に失敗した場合は例外をスローします。
