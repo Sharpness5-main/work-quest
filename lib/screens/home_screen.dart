@@ -8,6 +8,7 @@ import '../models/user_progress.dart';
 import '../models/work_category.dart';
 import 'result_screen.dart';
 import 'category_screen.dart'; // CategoryScreen追加
+import 'history_screen.dart'; // HistoryScreen追加
 
 /// S1: ホーム画面（作業計測）
 ///
@@ -640,10 +641,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             MaterialPageRoute(builder: (context) => const CategoryScreen()),
           );
         } else if (index == 2) {
-          // TODO: S3（作業履歴画面）
-          ScaffoldMessenger.of(
+          // S3（作業履歴画面）
+          Navigator.push(
             context,
-          ).showSnackBar(const SnackBar(content: Text('作業履歴画面は準備中です')));
+            MaterialPageRoute(builder: (context) => const HistoryScreen()),
+          );
         } else if (index == 3) {
           // TODO: S5（進捗確認画面）
           ScaffoldMessenger.of(

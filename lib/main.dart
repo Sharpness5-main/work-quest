@@ -1,11 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'screens/home_screen.dart';
+// import 'screens/history_screen.dart'; // デバッグ用：直接HistoryScreenを起動する場合
 
-void main() {
+void main() async {
+  // Flutter バインディングの初期化（非同期処理を使用する前に必要）
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // 日本語ロケールデータの初期化
+  await initializeDateFormatting('ja_JP', null);
+
   // システムロケールを日本語に設定
   Intl.defaultLocale = 'ja_JP';
+
   runApp(const ProviderScope(child: WorkQuestApp()));
 }
 

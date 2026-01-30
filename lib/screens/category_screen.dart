@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/category_provider.dart';
 import '../models/work_category.dart';
+import 'history_screen.dart';
 
 /// S2: 作業内容管理画面
 ///
@@ -399,14 +400,10 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
         } else if (index == 1) {
           // S2（カテゴリ画面） - 現在の画面なので何もしない
         } else if (index == 2) {
-          // TODO: S3（作業履歴画面）
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                '作業履歴画面は準備中です',
-                style: TextStyle(fontFamily: 'MaruMonica'),
-              ),
-            ),
+          Navigator.pop(context); // 一旦ホームに戻る
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const HistoryScreen()),
           );
         } else if (index == 3) {
           // TODO: S5（進捗確認画面）
