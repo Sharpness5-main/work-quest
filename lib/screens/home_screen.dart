@@ -7,7 +7,7 @@ import '../controllers/xp_calculator.dart';
 import '../models/user_progress.dart';
 import '../models/work_category.dart';
 import 'result_screen.dart';
-import 'category_screen.dart'; // CategoryScreen追加
+// CategoryScreen, HistoryScreen は named route (/category, /history) 経由で遷移
 
 /// S1: ホーム画面（作業計測）
 ///
@@ -396,10 +396,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         TextButton.icon(
           onPressed: () {
             // S2（作業内容管理画面）へのナビゲーション
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const CategoryScreen()),
-            );
+            Navigator.pushNamed(context, '/category');
           },
           icon: const Icon(Icons.add),
           label: const Text(
@@ -630,20 +627,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ],
       currentIndex: 0,
       onTap: (index) {
-        // ナビゲーション処理
+        // ナビゲーション処理（named route で統一）
         if (index == 0) {
           // S1（ホーム画面） - 現在の画面なので何もしない
         } else if (index == 1) {
           // S2（作業内容管理画面）
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const CategoryScreen()),
-          );
+          Navigator.pushNamed(context, '/category');
         } else if (index == 2) {
-          // TODO: S3（作業履歴画面）
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('作業履歴画面は準備中です')));
+          // S3（作業履歴画面）
+          Navigator.pushNamed(context, '/history');
         } else if (index == 3) {
           // TODO: S5（進捗確認画面）
           ScaffoldMessenger.of(

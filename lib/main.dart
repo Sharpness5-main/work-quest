@@ -1,11 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'screens/home_screen.dart';
+import 'screens/category_screen.dart';
+import 'screens/history_screen.dart';
 
-void main() {
+void main() async {
+  // Flutter バインディングの初期化（非同期処理を使用する前に必要）
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // 日本語ロケールデータの初期化
+  await initializeDateFormatting('ja_JP', null);
+
   // システムロケールを日本語に設定
   Intl.defaultLocale = 'ja_JP';
+
   runApp(const ProviderScope(child: WorkQuestApp()));
 }
 
@@ -81,6 +91,10 @@ class WorkQuestApp extends StatelessWidget {
       ),
       themeMode: ThemeMode.light, // ライトモードを使用
       home: const HomeScreen(),
+      routes: {
+        '/category': (context) => const CategoryScreen(),
+        '/history': (context) => const HistoryScreen(),
+      },
       debugShowCheckedModeBanner: false, // デバッグバナーを非表示
     );
   }
