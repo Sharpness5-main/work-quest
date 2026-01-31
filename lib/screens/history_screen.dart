@@ -159,31 +159,31 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
 
     return Column(
       children: [
-        // 月間統計表示
+        // 月間統計表示（コンパクト）
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           color: Theme.of(context).colorScheme.primaryContainer,
-          child: Column(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 DateFormat('yyyy年M月').format(_focusedDay),
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onPrimaryContainer,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 4),
               Text(
-                '月間総作業時間: ${_formatDuration(monthlyTotalSeconds)}',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                '月間: ${_formatDuration(monthlyTotalSeconds)}',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onPrimaryContainer,
                 ),
               ),
             ],
           ),
         ),
-        // カレンダー表示
+        // カレンダー表示（コンパクト）
         TableCalendar<WorkRecord>(
           firstDay: DateTime(2020, 1, 1),
           lastDay: DateTime(2030, 12, 31),
@@ -191,9 +191,13 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           selectedDayPredicate: (day) => _isSameDay(_selectedDay, day),
           calendarFormat: _calendarFormat,
           startingDayOfWeek: StartingDayOfWeek.monday, // 月曜日開始
+          rowHeight: 40.0, // 行の高さを縮小（デフォルト52）
+          daysOfWeekHeight: 20.0, // 曜日行の高さを縮小（デフォルト16）
           headerStyle: const HeaderStyle(
             formatButtonVisible: false,
             titleCentered: true,
+            headerPadding: EdgeInsets.symmetric(vertical: 4.0), // ヘッダーのパディング縮小
+            titleTextStyle: TextStyle(fontSize: 14), // タイトルフォント縮小
           ),
           calendarStyle: CalendarStyle(
             markersMaxCount: 3, // 最大3個のマーカー
@@ -201,7 +205,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               shape: BoxShape.circle,
             ),
-            markerSize: 6.0,
+            markerSize: 5.0, // マーカーサイズ縮小
+            cellMargin: const EdgeInsets.all(2.0), // セルマージン縮小
             todayDecoration: BoxDecoration(
               color: Theme.of(
                 context,

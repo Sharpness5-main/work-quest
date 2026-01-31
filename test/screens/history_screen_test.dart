@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:table_calendar/table_calendar.dart';
 import 'package:work_quest/screens/history_screen.dart';
 import 'package:work_quest/models/work_record.dart';
 import 'package:work_quest/models/work_category.dart';
@@ -142,7 +143,8 @@ void main() {
 
       // 2026年1月の総作業時間: 3600 + 1800 + 7200 = 12600秒 = 3時間30分
       expect(find.text('2026年1月'), findsOneWidget);
-      expect(find.text('月間総作業時間: 3時間30分'), findsOneWidget);
+      // コンパクト表示形式：「月間: 3時間30分」
+      expect(find.text('月間: 3時間30分'), findsOneWidget);
     });
 
     testWidgets('選択日の合計作業時間とXPが表示される', (tester) async {
@@ -159,8 +161,12 @@ void main() {
       await tester.pumpWidget(createTestWidget());
       await tester.pumpAndSettle();
 
-      // TableCalendarが表示されることを確認
-      expect(find.byType(HistoryScreen), findsOneWidget);
+      // TableCalendarウィジェットが表示されることを確認
+      expect(find.byType(TableCalendar<WorkRecord>), findsOneWidget);
+
+      // カレンダーのナビゲーション矢印が表示されることを確認
+      expect(find.byIcon(Icons.chevron_left), findsOneWidget);
+      expect(find.byIcon(Icons.chevron_right), findsAtLeastNWidgets(1));
     });
 
     testWidgets('指定日の記録が初期表示される', (tester) async {
@@ -205,34 +211,24 @@ void main() {
       expect(find.text('1月1日の記録はありません'), findsOneWidget);
     });
 
-    // テスト環境でListTileが画面外になるためスキップ（実機テスト済み）
-    testWidgets('記録タップでSnackBarメッセージが表示される', skip: true, (tester) async {
-      await tester.pumpWidget(createTestWidget());
-      await tester.pumpAndSettle();
-
-      // ListTileを探してタップ
-      final listTile = find.byType(ListTile);
-      if (listTile.evaluate().isNotEmpty) {
-        await tester.tap(listTile.first);
-        await tester.pumpAndSettle();
-
-        // Phase 5.5で実装予定のメッセージが表示される
-        expect(find.text('編集機能は Phase 5.5 で実装予定です'), findsOneWidget);
-      }
-    });
-
     testWidgets('記録が開始時刻順にソートされて表示される', (tester) async {
       await tester.pumpWidget(createTestWidget());
       await tester.pumpAndSettle();
 
-      // ListTileが存在することを確認
-      final listTiles = find.byType(ListTile);
-      expect(listTiles, findsAtLeastNWidgets(1));
+      // 08:00開始の記録と13:30開始の記録が存在することを確認
+      final time0800 = find.textContaining('08:00');
+      final time1330 = find.textContaining('13:30');
+      expect(time0800, findsAtLeastNWidgets(1));
+      expect(time1330, findsAtLeastNWidgets(1));
 
-      // 最初のListTileが08:00開始の記録であることを確認
-      final firstTile = tester.widget<ListTile>(listTiles.first);
-      final firstTileText = (firstTile.subtitle as Column).children[1] as Text;
-      expect(firstTileText.data, contains('08:00'));
+      // 08:00の記録が13:30の記録より上に表示されていることを確認（Y座標が小さい）
+      final rect0800 = tester.getTopLeft(time0800.first);
+      final rect1330 = tester.getTopLeft(time1330.first);
+      expect(
+        rect0800.dy,
+        lessThan(rect1330.dy),
+        reason: '08:00開始の記録が13:30開始の記録より上に表示されるべき',
+      );
     });
 
     testWidgets('エラー時にエラーメッセージが表示される', (tester) async {
