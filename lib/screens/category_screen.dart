@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/category_provider.dart';
 import '../models/work_category.dart';
-import 'history_screen.dart';
+import '../widgets/app_bottom_navigation.dart';
 
 /// S2: 作業内容管理画面
 ///
@@ -380,32 +380,18 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
 
   /// ボトムナビゲーション
   Widget _buildBottomNavigation(BuildContext context) {
-    return BottomNavigationBar(
-      type: BottomNavigationBarType.fixed,
-      selectedItemColor: const Color(0xFF287DFF),
-      unselectedItemColor: Colors.grey,
-      selectedLabelStyle: const TextStyle(fontFamily: 'MaruMonica'),
-      unselectedLabelStyle: const TextStyle(fontFamily: 'MaruMonica'),
-      items: const [
-        BottomNavigationBarItem(icon: Icon(Icons.home), label: 'ホーム'),
-        BottomNavigationBarItem(icon: Icon(Icons.category), label: 'カテゴリ'),
-        BottomNavigationBarItem(icon: Icon(Icons.history), label: '履歴'),
-        BottomNavigationBarItem(icon: Icon(Icons.trending_up), label: '進捗'),
-      ],
-      currentIndex: 1, // カテゴリ画面を選択状態に
+    return AppBottomNavigation(
+      currentIndex: NavIndex.category,
       onTap: (index) {
-        if (index == 0) {
+        if (index == NavIndex.home) {
           // S1（ホーム画面）に戻る
           Navigator.pop(context);
-        } else if (index == 1) {
+        } else if (index == NavIndex.category) {
           // S2（カテゴリ画面） - 現在の画面なので何もしない
-        } else if (index == 2) {
-          Navigator.pop(context); // 一旦ホームに戻る
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const HistoryScreen()),
-          );
-        } else if (index == 3) {
+        } else if (index == NavIndex.history) {
+          // S3（履歴画面）へ - popAndPushNamedで1回のNavigator操作に
+          Navigator.popAndPushNamed(context, '/history');
+        } else if (index == NavIndex.progress) {
           // TODO: S5（進捗確認画面）
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(

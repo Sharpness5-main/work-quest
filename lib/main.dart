@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'screens/home_screen.dart';
-// import 'screens/history_screen.dart'; // デバッグ用：直接HistoryScreenを起動する場合
+import 'screens/category_screen.dart';
+import 'screens/history_screen.dart';
 
 void main() async {
   // Flutter バインディングの初期化（非同期処理を使用する前に必要）
@@ -90,6 +91,10 @@ class WorkQuestApp extends StatelessWidget {
       ),
       themeMode: ThemeMode.light, // ライトモードを使用
       home: const HomeScreen(),
+      routes: {
+        '/category': (context) => const CategoryScreen(),
+        '/history': (context) => const HistoryScreen(),
+      },
       debugShowCheckedModeBanner: false, // デバッグバナーを非表示
     );
   }

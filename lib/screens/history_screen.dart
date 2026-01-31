@@ -6,7 +6,7 @@ import '../models/work_record.dart';
 import '../models/work_category.dart';
 import '../providers/work_record_provider.dart';
 import '../providers/category_provider.dart';
-import 'category_screen.dart';
+import '../widgets/app_bottom_navigation.dart';
 
 /// S3: 作業履歴画面
 ///
@@ -15,9 +15,16 @@ import 'category_screen.dart';
 /// - 記録マーカー: 日付下に1-3個のドット表示
 /// - 初期表示: 今日の日付を自動選択
 /// - 月間統計: 選択月の総作業時間を表示
+/// - 選択日統計: 選択日の合計作業時間・合計XPを表示
 /// - 記録詳細: 開始時刻、終了時刻、作業時間、獲得XPを表示
+///
+/// 注意: WorkRecord.timestamp は終了時刻を表します。
+/// 開始時刻は timestamp - duration で計算されます。
 class HistoryScreen extends ConsumerStatefulWidget {
-  const HistoryScreen({super.key});
+  /// テスト用の初期日付（nullの場合はDateTime.now()を使用）
+  final DateTime? initialDate;
+
+  const HistoryScreen({super.key, this.initialDate});
 
   @override
   ConsumerState<HistoryScreen> createState() => _HistoryScreenState();
@@ -26,22 +33,29 @@ class HistoryScreen extends ConsumerStatefulWidget {
 class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   late DateTime _focusedDay;
   late DateTime _selectedDay;
-  CalendarFormat _calendarFormat = CalendarFormat.month;
+  final CalendarFormat _calendarFormat = CalendarFormat.month;
 
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
-    _focusedDay = now;
-    _selectedDay = now; // 初期表示で今日を自動選択
+    final initialDate = widget.initialDate ?? DateTime.now();
+    _focusedDay = initialDate;
+    _selectedDay = initialDate; // 初期表示で今日を自動選択
   }
 
-  /// 指定日の作業記録数を取得（最大3）
-  int _getRecordCountForDay(DateTime day, List<WorkRecord> records) {
-    final count = records.where((record) {
-      return _isSameDay(record.timestamp, day);
-    }).length;
-    return count > 3 ? 3 : count;
+  /// 指定日の作業記録を取得（最大3件まで、ドットマーカー用）
+  List<WorkRecord> _getRecordsForDayLimited(
+    DateTime day,
+    List<WorkRecord> records,
+  ) {
+    final dayRecords = records
+        .where((record) => _isSameDay(record.timestamp, day))
+        .toList();
+    // 最大3件まで返す
+    if (dayRecords.length > 3) {
+      return dayRecords.sublist(0, 3);
+    }
+    return dayRecords;
   }
 
   /// 2つの日付が同じ日かどうかを判定
@@ -49,10 +63,15 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     return a.year == b.year && a.month == b.month && a.day == b.day;
   }
 
-  /// 指定日の作業記録を取得
+  /// 指定日の作業記録を全て取得
   List<WorkRecord> _getRecordsForDay(DateTime day, List<WorkRecord> records) {
     return records.where((record) => _isSameDay(record.timestamp, day)).toList()
-      ..sort((a, b) => a.timestamp.compareTo(b.timestamp)); // 時刻順にソート
+      ..sort((a, b) {
+        // 開始時刻（timestamp - duration）でソート
+        final aStart = a.timestamp.subtract(Duration(seconds: a.duration));
+        final bStart = b.timestamp.subtract(Duration(seconds: b.duration));
+        return aStart.compareTo(bStart);
+      });
   }
 
   /// 選択月の総作業時間を計算（秒単位）
@@ -64,6 +83,20 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               record.timestamp.month == month.month,
         )
         .fold(0, (sum, record) => sum + record.duration);
+  }
+
+  /// 選択日の総作業時間を計算（秒単位）
+  int _getDailyTotalTime(DateTime day, List<WorkRecord> records) {
+    return records
+        .where((record) => _isSameDay(record.timestamp, day))
+        .fold(0, (sum, record) => sum + record.duration);
+  }
+
+  /// 選択日の総獲得XPを計算
+  int _getDailyTotalXp(DateTime day, List<WorkRecord> records) {
+    return records
+        .where((record) => _isSameDay(record.timestamp, day))
+        .fold(0, (sum, record) => sum + record.xpGained);
   }
 
   /// 秒数を時間文字列に変換（例: "2時間30分"）
@@ -121,6 +154,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   ) {
     final selectedDayRecords = _getRecordsForDay(_selectedDay, records);
     final monthlyTotalSeconds = _getMonthlyTotalTime(_focusedDay, records);
+    final dailyTotalSeconds = _getDailyTotalTime(_selectedDay, records);
+    final dailyTotalXp = _getDailyTotalXp(_selectedDay, records);
 
     return Column(
       children: [
@@ -170,7 +205,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             todayDecoration: BoxDecoration(
               color: Theme.of(
                 context,
-              ).colorScheme.secondary.withValues(alpha: 40),
+              ).colorScheme.secondary.withValues(alpha: 0.4),
               shape: BoxShape.circle,
             ),
             selectedDecoration: BoxDecoration(
@@ -179,9 +214,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             ),
           ),
           eventLoader: (day) {
-            // ドットマーカー表示用（1-3個）
-            final count = _getRecordCountForDay(day, records);
-            return List.generate(count, (index) => records[0]); // ダミーイベント
+            // 対象日の実際のWorkRecordを返す（最大3件）
+            return _getRecordsForDayLimited(day, records);
           },
           onDaySelected: (selectedDay, focusedDay) {
             setState(() {
@@ -201,6 +235,51 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           },
         ),
         const Divider(height: 1),
+        // 選択日の合計時間・XP表示
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                DateFormat('M月d日').format(_selectedDay),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              Row(
+                children: [
+                  Icon(
+                    Icons.timer,
+                    size: 16,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    _formatDuration(dailyTotalSeconds),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  const SizedBox(width: 16),
+                  Icon(
+                    Icons.star,
+                    size: 16,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    '$dailyTotalXp XP',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
         // 選択日の記録リスト表示
         Expanded(
           child: selectedDayRecords.isEmpty
@@ -228,11 +307,16 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   }
 
   /// 作業記録タイルを構築
+  ///
+  /// WorkRecord.timestamp は終了時刻を表すため：
+  /// - 開始時刻 = timestamp - duration
+  /// - 終了時刻 = timestamp
   Widget _buildRecordTile(WorkRecord record, List<WorkCategory> categories) {
-    final startTime = DateFormat('HH:mm').format(record.timestamp);
-    final endTime = DateFormat(
-      'HH:mm',
-    ).format(record.timestamp.add(Duration(seconds: record.duration)));
+    // timestamp は終了時刻、開始時刻は timestamp - duration
+    final endTime = record.timestamp;
+    final startTime = endTime.subtract(Duration(seconds: record.duration));
+    final startTimeStr = DateFormat('HH:mm').format(startTime);
+    final endTimeStr = DateFormat('HH:mm').format(endTime);
     final categoryName = _getCategoryName(record.categoryId, categories);
 
     return ListTile(
@@ -251,7 +335,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 4),
-          Text('$startTime - $endTime (${_formatDuration(record.duration)})'),
+          Text(
+            '$startTimeStr - $endTimeStr (${_formatDuration(record.duration)})',
+          ),
           Text('獲得XP: ${record.xpGained}'),
           if (record.memo != null && record.memo!.isNotEmpty)
             Text(
@@ -278,37 +364,18 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
 
   /// ボトムナビゲーション
   Widget _buildBottomNavigation(BuildContext context) {
-    return BottomNavigationBar(
-      type: BottomNavigationBarType.fixed,
-      selectedItemColor: const Color(0xFF287DFF),
-      unselectedItemColor: Colors.grey,
-      selectedLabelStyle: const TextStyle(fontFamily: 'MaruMonica'),
-      unselectedLabelStyle: const TextStyle(fontFamily: 'MaruMonica'),
-      items: const [
-        BottomNavigationBarItem(icon: Icon(Icons.home), label: 'ホーム'),
-        BottomNavigationBarItem(icon: Icon(Icons.category), label: 'カテゴリ'),
-        BottomNavigationBarItem(icon: Icon(Icons.history), label: '履歴'),
-        BottomNavigationBarItem(icon: Icon(Icons.trending_up), label: '進捗'),
-      ],
-      currentIndex: 2, // 履歴画面を選択状態に
+    return AppBottomNavigation(
+      currentIndex: NavIndex.history,
       onTap: (index) {
-        // ナビゲーション処理
-        if (index == 0) {
-          // S1（ホーム画面）
-          Navigator.pop(context); // ホームに戻る
-          // Navigator.pushReplacement(
-          //   context,
-          //   MaterialPageRoute(builder: (context) => const HomeScreen()),
-          // );
-        } else if (index == 1) {
+        if (index == NavIndex.home) {
+          // S1（ホーム画面）に戻る
+          Navigator.pop(context);
+        } else if (index == NavIndex.category) {
           // S2（作業内容管理画面）
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (context) => const CategoryScreen()),
-          );
-        } else if (index == 2) {
+          Navigator.popAndPushNamed(context, '/category');
+        } else if (index == NavIndex.history) {
           // S3（作業履歴画面） - 現在の画面なので何もしない
-        } else if (index == 3) {
+        } else if (index == NavIndex.progress) {
           // TODO: S5（進捗確認画面）
           ScaffoldMessenger.of(
             context,
