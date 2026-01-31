@@ -181,9 +181,14 @@ class _EditRecordScreenState extends ConsumerState<EditRecordScreen> {
       final originalCrossesMidnight = originalEnd.day != originalStart.day;
 
       if (originalCrossesMidnight) {
-        _showSnackBar('元の記録は日付をまたいでいました。\n日付をまたぐ範囲内での編集のみ可能です。', isError: true);
+        // 元が日付をまたぐ → 日付をまたがない時刻にしようとしている
+        _showSnackBar(
+          '元の記録は日付をまたいでいました。\n日付をまたぐ範囲内での時刻編集のみ可能です。',
+          isError: true,
+        );
       } else {
-        _showSnackBar('元の記録は同日内でした。\n同日内での時刻編集のみ可能です。', isError: true);
+        // 元が同日内 → 開始時刻 > 終了時刻になっている
+        _showSnackBar('開始時刻は終了時刻より前にしてください。', isError: true);
       }
       return false;
     }
