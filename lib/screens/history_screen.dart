@@ -7,6 +7,7 @@ import '../models/work_category.dart';
 import '../providers/work_record_provider.dart';
 import '../providers/category_provider.dart';
 import '../widgets/app_bottom_navigation.dart';
+import 'edit_record_screen.dart';
 
 /// S3: 作業履歴画面
 ///
@@ -356,11 +357,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       ),
       trailing: const Icon(Icons.chevron_right),
       onTap: () {
-        // TODO: Phase 5.5 - EditRecordScreen (S4)への遷移
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('編集機能は Phase 5.5 で実装予定です'),
-            duration: Duration(seconds: 2),
+        // S4（編集画面）への遷移
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => EditRecordScreen(record: record),
           ),
         );
       },
