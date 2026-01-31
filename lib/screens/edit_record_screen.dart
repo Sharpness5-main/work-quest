@@ -173,7 +173,24 @@ class _EditRecordScreenState extends ConsumerState<EditRecordScreen> {
     // 作業時間チェック
     final duration = _calculateDuration();
     if (duration <= 0) {
-      _showSnackBar('作業時間は0より大きい必要があります', isError: true);
+      // 元の記録が日付をまたいでいたかチェック
+      final originalEnd = widget.record.timestamp;
+      final originalStart = originalEnd.subtract(
+        Duration(seconds: widget.record.duration),
+      );
+      final originalCrossesMidnight = originalEnd.day != originalStart.day;
+
+      if (originalCrossesMidnight) {
+        _showSnackBar('元の記録は日付をまたいでいました。\n日付をまたぐ範囲内での編集のみ可能です。', isError: true);
+      } else {
+        _showSnackBar('元の記録は同日内でした。\n同日内での時刻編集のみ可能です。', isError: true);
+      }
+      return false;
+    }
+
+    // 最大時間チェック（24時間）
+    if (duration > 86400) {
+      _showSnackBar('作業時間は24時間以内にしてください', isError: true);
       return false;
     }
 
@@ -232,17 +249,26 @@ class _EditRecordScreenState extends ConsumerState<EditRecordScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('記録を削除'),
-        content: const Text('この作業記録を削除しますか？この操作は取り消せません。'),
+        title: const Text('記録を削除', style: TextStyle(fontFamily: 'MaruMonica')),
+        content: const Text(
+          'この作業記録を削除しますか？この操作は取り消せません。',
+          style: TextStyle(fontFamily: 'MaruMonica'),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('キャンセル'),
+            child: const Text(
+              'キャンセル',
+              style: TextStyle(fontFamily: 'MaruMonica'),
+            ),
           ),
-          TextButton(
+          ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('削除'),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text(
+              '削除',
+              style: TextStyle(fontFamily: 'MaruMonica', color: Colors.white),
+            ),
           ),
         ],
       ),
