@@ -59,6 +59,30 @@ class _EditRecordScreenState extends ConsumerState<EditRecordScreen> {
 
     // メモ
     _memoController.text = widget.record.memo ?? '';
+
+    // カテゴリ一覧が読み込まれた後に削除されたカテゴリをチェック
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _validateSelectedCategory();
+    });
+  }
+
+  /// 選択中のカテゴリが削除されていないかチェック
+  void _validateSelectedCategory() {
+    final categoriesAsync = ref.read(categoriesProvider);
+    categoriesAsync.whenData((categories) {
+      final categoryExists = categories.any(
+        (cat) => cat.id == _selectedCategoryId,
+      );
+      if (!categoryExists && mounted) {
+        setState(() {
+          _selectedCategoryId = null;
+        });
+        _showSnackBar(
+          '選択されていたカテゴリが削除されています。\n新しいカテゴリを選択してください。',
+          isError: true,
+        );
+      }
+    });
   }
 
   @override
@@ -162,6 +186,11 @@ class _EditRecordScreenState extends ConsumerState<EditRecordScreen> {
     return '$hour:$minute';
   }
 
+  /// 2つの日付が同じ日かどうかを判定
+  bool _isSameDay(DateTime a, DateTime b) {
+    return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
+
   /// バリデーション
   bool _validate() {
     // カテゴリ選択チェック
@@ -178,7 +207,7 @@ class _EditRecordScreenState extends ConsumerState<EditRecordScreen> {
       final originalStart = originalEnd.subtract(
         Duration(seconds: widget.record.duration),
       );
-      final originalCrossesMidnight = originalEnd.day != originalStart.day;
+      final originalCrossesMidnight = !_isSameDay(originalStart, originalEnd);
 
       if (originalCrossesMidnight) {
         // 元が日付をまたぐ → 日付をまたがない時刻にしようとしている
