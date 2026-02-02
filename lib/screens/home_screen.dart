@@ -637,10 +637,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           // S3（作業履歴画面）
           Navigator.pushNamed(context, '/history');
         } else if (index == 3) {
-          // TODO: S5（進捗確認画面）
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('進捗確認画面は準備中です')));
+          // S5（進捗確認画面）
+          Navigator.pushNamed(context, '/progress');
         }
       },
     );

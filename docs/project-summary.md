@@ -566,26 +566,291 @@ Navigator.pop(context);
 
 ---
 
-### S5：進捗確認画面
+### S5：進捗確認画面（ProgressScreen）
 
-**UI配置：**
-- 現在のレベル（大きく強調）
-- XPバー（次レベルまでの進捗を可視化）
-- 次レベルまでのXP距離表示
-- 統計情報セクション
-  - 総作業時間
-  - 連続作業日数
-  - 今月の作業時間
-  - カテゴリ別作業時間
-- **バッジ統計セクション（新規）**
-  - 今までに獲得したすべてのバッジ（種類別・ランク別の枚数）
-  - パンチカード表示ボタン
+**画面の役割:**
+ユーザーの現在のレベル、XP、統計情報、獲得バッジの一覧を表示し、進捗状況を確認できる画面。
 
-**機能：**
-- XP・レベル情報の表示
-- 統計情報の集計・表示
-- バッジ統計の表示
-- S5.5へのルーティング（パンチカード表示時）
+**UI構成図:**
+
+```
+┌─────────────────────────────────────────┐
+│ 進捗確認                                │ AppBar (leading: なし)
+├─────────────────────────────────────────┤
+│ [SingleChildScrollView]                 │
+│                                         │
+│  ┌─────────────────────────────────┐   │
+│  │        Level 12                │   │ レベル表示カード
+│  │    ════════════════              │   │ (HeadUpDaisy 48pt)
+│  └─────────────────────────────────┘   │ 中央揃え、背景色あり
+│                                         │
+│  ┌─────────────────────────────────┐   │
+│  │ XP情報                          │   │ XPカード
+│  ├─────────────────────────────────┤   │
+│  │ 現在のXP                        │   │
+│  │ 15,240 / 18,000                 │   │ HeadUpDaisy
+│  │ ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░             │   │ LinearProgressIndicator
+│  │ 84.7%                           │   │ 進捗率
+│  │                                 │   │
+│  │ 次のレベルまで                  │   │
+│  │ あと 2,760 XP                   │   │ MaruMonica
+│  └─────────────────────────────────┘   │
+│                                         │
+│  ┌─────────────────────────────────┐   │
+│  │ 📊 統計情報                     │   │ 統計カード
+│  ├─────────────────────────────────┤   │
+│  │ 📈 総作業時間                   │   │ Icons.timer
+│  │    125時間 30分                 │   │
+│  │                                 │   │
+│  │ 🔥 連続作業日数                 │   │ Icons.local_fire_department
+│  │    15日連続                     │   │
+│  │                                 │   │
+│  │ 📅 今月の作業時間               │   │ Icons.calendar_today
+│  │    42時間 15分                  │   │ (2026年2月)
+│  │                                 │   │
+│  │ 📁 カテゴリ別作業時間（上位5件）│   │ Icons.folder
+│  │    1. プログラミング: 50h 30m   │   │
+│  │    2. 資料作成: 30h 45m         │   │
+│  │    3. 会議: 25h 15m             │   │
+│  └─────────────────────────────────┘   │
+│                                         │
+│  ┌─────────────────────────────────┐   │
+│  │ 🏅 バッジ統計                   │   │ バッジカード
+│  ├─────────────────────────────────┤   │
+│  │ 獲得バッジ数: 23個              │   │
+│  │                                 │   │
+│  │ 種類別: (8種類全て表示)         │   │
+│  │  ・デイリーワーカー: 8個        │   │
+│  │  ・ロングタイム: 5個            │   │
+│  │  ・ストリーク: 3個              │   │
+│  │  ・マルチタスク: 2個            │   │
+│  │  ・マラソン: 3個                │   │
+│  │  ・夜型: 1個                    │   │
+│  │  ・朝型: 1個                    │   │
+│  │  ・マイルストーン: 0個          │   │
+│  │                                 │   │
+│  │ ランク別:                       │   │
+│  │  🥉 Bronze: 10個                │   │
+│  │  🥈 Silver: 8個                 │   │
+│  │  🥇 Gold: 4個                   │   │
+│  │  💎 Platinum: 1個               │   │
+│  └─────────────────────────────────┘   │
+│                                         │
+│  ┌─────────────────────────────────┐   │
+│  │ 📋 パンチカードを見る           │   │ ボタン
+│  └─────────────────────────────────┘   │ (準備中メッセージ)
+│                                         │
+└─────────────────────────────────────────┘
+│ [ホーム] [カテゴリ] [履歴] [進捗✓]  │ BottomNavigationBar
+└─────────────────────────────────────────┘
+```
+
+**UI要素詳細:**
+
+1. **AppBar:**
+   - タイトル: "進捗確認"
+   - leading: なし（BottomNavigationBarで遷移）
+   - backgroundColor: `Color(0xFF287DFF)`
+   - elevation: 2
+
+2. **レベル表示カード:**
+   - Container with padding & background color
+   - Text: "Level {level}" 
+     - fontFamily: 'HeadUpDaisy'
+     - fontSize: 48
+     - color: `Color(0xFF287DFF)`
+   - textAlign: center
+
+3. **XPカード:**
+   - Container with border & padding
+   - "現在のXP" ラベル + Icons.auto_awesome
+   - "{currentXp} / {nextLevelXp}" (HeadUpDaisy, 32pt)
+   - LinearProgressIndicator:
+     - value: (現在XP - 現在レベルbaseXP) / (次レベルXP - 現在レベルbaseXP)
+     - 現在レベル内での進捗を 0.0～1.0 に正規化
+     - backgroundColor: Colors.grey[300]
+     - color: `Color(0xFF287DFF)`
+     - minHeight: 20
+   - 進捗率: "{percentage}%"
+   - "次のレベルまで"ラベル
+   - "あと {remaining} XP" (MaruMonica, 16pt)
+
+4. **統計カード:**
+   - セクションタイトル: "📊 統計情報"
+   - 各項目:
+     - Row with Icon + Text
+     - Icons: 
+       - `Icons.timer` (総作業時間)
+       - `Icons.local_fire_department` (連続日数)
+       - `Icons.calendar_today` (今月)
+       - `Icons.folder` (カテゴリ別)
+     - fontFamily: 'MaruMonica'
+     - fontSize: 16
+
+5. **バッジ統計カード:**
+   - セクションタイトル: "🏅 バッジ統計"
+   - 獲得バッジ数の合計表示
+   - 種類別リスト（8種類全て、0個でも表示）:
+     - BadgeType enum の順序通り
+     - "・{バッジ名}: {枚数}個"
+   - ランク別リスト:
+     - 絵文字: 🥉🥈🥇💎
+     - "{rank}: {枚数}個"
+
+6. **パンチカードボタン:**
+   - ElevatedButton or OutlinedButton
+   - ラベル: "📋 パンチカードを見る"
+   - onPressed: SnackBar("パンチカード機能は準備中です")
+   - padding: 16px vertical
+   - fontFamily: 'MaruMonica'
+
+**ロジック・計算:**
+
+1. **レベル・XP情報:**
+   - `userProgressProvider`から取得
+   - 次レベルXP: `XPCalculator.calculateNextLevelXp(level + 1)`
+   - 現在レベルbaseXP: `XPCalculator.calculateNextLevelXp(level)` (レベル0の場合0)
+   - レベル内XP: `xp - currentLevelBaseXp`
+   - レベル内必要XP: `nextLevelXp - currentLevelBaseXp`
+   - 進捗率: `((xpInCurrentLevel / xpNeededForLevel).clamp(0.0, 1.0) * 100).toStringAsFixed(1)`
+   - remaining XP: `(nextLevelXp - xp).clamp(0, ∞)`
+
+2. **総作業時間:**
+   - `workRecordsProvider`から全レコードを取得して再計算
+   - `records.fold<int>(0, (sum, record) => sum + record.duration)` (秒単位)
+   - フォーマット: "{X}時間 {Y}分"
+   - Note: 編集・削除に対して常に正確な値を表示するためrecordsから再計算
+   - レコード数が10万件を超える場合は月次集計への移行を検討（将来的な最適化）
+
+3. **連続作業日数:**
+   - `UserProgress.consecutiveDays`
+   - フォーマット: "{日数}日連続"
+   - lastWorkDateが今日または昨日かチェック
+
+4. **今月の作業時間:**
+   - `workRecordsProvider`から全記録取得
+   - 現在の月（year, month）でフィルタ
+   - duration合計を時間・分に変換
+
+5. **カテゴリ別作業時間（上位5件）:**
+   - 全WorkRecordをカテゴリごとにグループ化
+   - Map<String, int> でカテゴリID → 合計秒数
+   - 秒数の降順でソート
+   - 上位5件を取得
+   - カテゴリ名を`categoriesProvider`から取得
+   - フォーマット: "{順位}. {カテゴリ名}: {時間}h {分}m"
+   - 5件未満の場合は存在する分だけ表示
+
+6. **バッジ統計:**
+   - `badgesProvider`から全バッジ取得
+   - 種類別集計:
+     - Map<BadgeType, int> で各タイプの枚数をカウント
+     - 8種類全てを表示（0個含む）
+   - ランク別集計:
+     - Map<BadgeRank, int> で各ランクの枚数をカウント
+   - 合計バッジ数: badges.length
+
+**データフロー:**
+```
+ProgressScreen
+  ↓ watch
+userProgressProvider → UserProgress (xp, level, consecutiveDays, totalWorkTime)
+  ↓ watch
+workRecordsProvider → List<WorkRecord> (月別・カテゴリ別集計用)
+  ↓ watch
+categoriesProvider → List<WorkCategory> (カテゴリ名取得)
+  ↓ watch
+badgesProvider → List<Badge> (バッジ統計用)
+  ↓ 計算
+XPCalculator.calculateNextLevelXp(level)
+```
+
+**ナビゲーション:**
+
+**遷移元:**
+- BottomNavigationBar の「進捗」タブ (index: 3)
+- HomeScreen、CategoryScreen、HistoryScreenから同様の方法
+
+**遷移方法:**
+```dart
+// BottomNavigationBarのonTap
+void _onNavTap(int index) {
+  if (index == NavIndex.progress) {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => ProgressScreen()),
+    );
+  }
+}
+```
+
+**パンチカードボタン:**
+```dart
+// Phase 5.7実装時にS5.5へ遷移
+ElevatedButton(
+  onPressed: () {
+    // 仮実装
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'パンチカード機能は準備中です',
+          style: TextStyle(fontFamily: 'MaruMonica'),
+        ),
+      ),
+    );
+    
+    // Phase 5.7実装後:
+    // Navigator.push(
+    //   context,
+    //   MaterialPageRoute(builder: (context) => PunchCardScreen()),
+    // );
+  },
+  child: const Text('📋 パンチカードを見る'),
+)
+```
+
+**エッジケース:**
+
+1. **データ未ロード時:**
+   - AsyncValue.loading → CircularProgressIndicator表示
+   - AsyncValue.error → エラーメッセージ表示
+
+2. **初回起動時（データなし）:**
+   - Level: 0
+   - XP: 0 / 1,000
+   - 連続日数: 0日
+   - 総作業時間: 0時間 0分
+   - カテゴリ別: "作業記録がありません"
+   - バッジ: 全て0個
+
+3. **今月の記録なし:**
+   - "今月の作業時間: 0時間 0分"
+
+4. **カテゴリ削除済み:**
+   - カテゴリ名: "不明" (history_screenと同じパターン)
+
+**テスト項目:**
+- TC-09: 進捗情報の表示
+  - レベル・XP表示
+  - XPプログレスバー表示
+  - 統計情報の正確性
+    - 総作業時間の計算
+    - 連続日数の計算
+    - 今月の作業時間の計算
+    - カテゴリ別作業時間の集計と上位3件表示
+  - バッジ統計の正確性
+    - 種類別集計（8種類全表示）
+    - ランク別集計
+  - パンチカードボタンの動作（準備中メッセージ）
+  - BottomNavigationBarでの遷移
+
+**依存関係:**
+- userProgressProvider
+- workRecordsProvider
+- categoriesProvider
+- badgesProvider
+- XPCalculator
+- AppBottomNavigation widget
 
 ---
 

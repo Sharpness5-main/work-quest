@@ -389,18 +389,11 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
         } else if (index == NavIndex.category) {
           // S2（カテゴリ画面） - 現在の画面なので何もしない
         } else if (index == NavIndex.history) {
-          // S3（履歴画面）へ - popAndPushNamedで1回のNavigator操作に
-          Navigator.popAndPushNamed(context, '/history');
+          // S3（履歴画面）へ
+          Navigator.pushReplacementNamed(context, '/history');
         } else if (index == NavIndex.progress) {
-          // TODO: S5（進捗確認画面）
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                '進捗確認画面は準備中です',
-                style: TextStyle(fontFamily: 'MaruMonica'),
-              ),
-            ),
-          );
+          // S5（進捗確認画面）へ
+          Navigator.pushReplacementNamed(context, '/progress');
         }
       },
     );

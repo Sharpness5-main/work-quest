@@ -5,6 +5,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'screens/home_screen.dart';
 import 'screens/category_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/progress_screen.dart';
 
 void main() async {
   // Flutter バインディングの初期化（非同期処理を使用する前に必要）
@@ -94,6 +95,7 @@ class WorkQuestApp extends StatelessWidget {
       routes: {
         '/category': (context) => const CategoryScreen(),
         '/history': (context) => const HistoryScreen(),
+        '/progress': (context) => const ProgressScreen(),
       },
       debugShowCheckedModeBanner: false, // デバッグバナーを非表示
     );
