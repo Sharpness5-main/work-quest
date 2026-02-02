@@ -160,7 +160,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
       ),
       child: Center(
         child: Text(
-          'Level ${progress.level}',
+          'レベル ${progress.level}',
           style: const TextStyle(
             fontFamily: 'HeadUpDaisy',
             fontSize: 48,
