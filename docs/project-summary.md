@@ -940,10 +940,10 @@ ElevatedButton(
      - **埋まっているスロット:**
        - バッジ絵文字表示（中央、大きめ 28pt）
        - ランク色の枠線（BorderSide width: 3）
-         - Bronze: `Color(0xFFCD7F32)`
-         - Silver: `Color(0xFFC0C0C0)`
-         - Gold: `Color(0xFFFFD700)`
-         - Platinum: `Color(0xFFE5E4E2)`
+         - Bronze: `Colors.brown.shade400`
+         - Silver: `Colors.grey.shade400`
+         - Gold: `Colors.amber.shade600`
+         - Platinum: `Colors.blueGrey.shade300`
        - 背景色: Colors.white
      - **空いているスロット:**
        - ボーナスXP表示（中央）
