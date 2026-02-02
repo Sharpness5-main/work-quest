@@ -1,4 +1,5 @@
 import 'package:work_quest/models/badge.dart';
+import 'package:work_quest/models/badge_enums.dart';
 import 'package:work_quest/models/punch_card.dart';
 
 class PunchCardManager {
@@ -106,6 +107,42 @@ class PunchCardManager {
     return bonusXpArray[slotIndex];
   }
 
+  /// 開発用：ダミーバッジをパンチカードに追加
+  /// count: 追加するバッジの数（1-15）
+  /// 既存のfilledCountから追加するため、最大15個まで
+  PunchCard addDummyBadges(PunchCard card, int count) {
+    if (count <= 0 || card.filledCount >= maxSlots) {
+      return card;
+    }
+
+    // 追加可能な数を計算（最大15個まで）
+    final availableSlots = maxSlots - card.filledCount;
+    final badgesToAdd = count > availableSlots ? availableSlots : count;
+
+    final updatedSlots = List<PunchCardSlot>.from(card.slots);
+
+    // ダミーバッジを生成して追加
+    for (int i = 0; i < badgesToAdd; i++) {
+      final slotIndex = card.filledCount + i;
+      final badgeTypeIndex = slotIndex % BadgeType.values.length;
+      final rankIndex = slotIndex % BadgeRank.values.length;
+
+      final dummySlot = PunchCardSlot(
+        badgeId:
+            'dummy-badge-$slotIndex-${DateTime.now().millisecondsSinceEpoch}',
+        badgeType: BadgeType.values[badgeTypeIndex],
+        rank: BadgeRank.values[rankIndex],
+      );
+
+      updatedSlots.add(dummySlot);
+    }
+
+    return card.copyWith(
+      slots: updatedSlots,
+      filledCount: card.filledCount + badgesToAdd,
+    );
+  }
+
   // Private helpers
 
   /// Create new punch card with current week's start date
@@ -124,7 +161,7 @@ class PunchCardManager {
     // Convert to UTC first, then shift by 9 hours to get JST equivalent.
     final utcTime = dateTime.toUtc();
     final jstEquivalent = utcTime.add(const Duration(hours: 9));
-    
+
     // Monday = 1 in Dart DateTime.weekday
     final daysSinceMonday = jstEquivalent.weekday - resetDay;
 
@@ -138,7 +175,7 @@ class PunchCardManager {
           millisecond: 0,
           microsecond: 0,
         );
-    
+
     // Convert back to local time by creating a new DateTime (not marked as UTC)
     final weekStart = DateTime(
       weekStartJst.year,
