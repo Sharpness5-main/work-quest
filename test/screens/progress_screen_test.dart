@@ -18,10 +18,11 @@ void main() {
     late List<WorkRecord> testRecords;
     late List<WorkCategory> testCategories;
     late List<badge_model.Badge> testBadges;
+    late DateTime now;
 
     setUp(() {
       // 固定日時を使用（フレーク防止）
-      final now = DateTime(2026, 2, 2, 12, 0, 0); // 2026年2月2日 12:00:00
+      now = DateTime(2026, 2, 2, 12, 0, 0); // 2026年2月2日 12:00:00
 
       testProgress = UserProgress(
         xp: 6000, // レベル3(5196XP)からレベル4(8000XP)の間
