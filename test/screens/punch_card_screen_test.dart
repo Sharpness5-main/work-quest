@@ -103,9 +103,9 @@ void main() {
       expect(find.text('2 / 15 スロット達成'), findsOneWidget);
       expect(find.text('獲得ボーナスXP: 600 XP'), findsOneWidget); // 200 + 400
 
-      // バッジ絵文字が表示されている（Text widgetとして）
-      expect(find.text('🔥'), findsOneWidget); // dailyWorker
-      expect(find.text('⏰'), findsOneWidget); // longTime
+      // バッジアイコンが表示されている（Icon widgetとして）
+      expect(find.byIcon(Icons.work), findsOneWidget); // dailyWorker
+      expect(find.byIcon(Icons.timer), findsOneWidget); // longTime
 
       // 残りのスロットにはボーナスXPが表示される
       expect(find.text('600 XP'), findsOneWidget); // 3番目のスロット
