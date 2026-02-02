@@ -291,15 +291,15 @@ void main() {
       await tester.pumpWidget(createTestWidget(punchCard));
       await tester.pumpAndSettle();
 
-      // Assert - 全8種類のバッジ絵文字が表示されている
-      expect(find.text('🔥'), findsOneWidget); // dailyWorker
-      expect(find.text('⏰'), findsOneWidget); // longTime
-      expect(find.text('🎯'), findsOneWidget); // streak
-      expect(find.text('📊'), findsOneWidget); // multiTask
-      expect(find.text('🏃'), findsOneWidget); // marathon
-      expect(find.text('🌙'), findsOneWidget); // nighter
-      expect(find.text('☀️'), findsOneWidget); // mornings
-      expect(find.text('🏆'), findsOneWidget); // milestone
+      // Assert - 全8種類のバッジアイコンが表示されている
+      expect(find.byIcon(Icons.work), findsOneWidget); // dailyWorker
+      expect(find.byIcon(Icons.timer), findsOneWidget); // longTime
+      expect(find.byIcon(Icons.local_fire_department), findsOneWidget); // streak
+      expect(find.byIcon(Icons.stacked_bar_chart), findsOneWidget); // multiTask
+      expect(find.byIcon(Icons.directions_run), findsOneWidget); // marathon
+      expect(find.byIcon(Icons.nightlight_round), findsOneWidget); // nighter
+      expect(find.byIcon(Icons.wb_sunny), findsOneWidget); // mornings
+      expect(find.byIcon(Icons.emoji_events), findsOneWidget); // milestone
     });
 
     testWidgets('TC-10-09: 週期間の表示が正しい（異なる日付）', (WidgetTester tester) async {
