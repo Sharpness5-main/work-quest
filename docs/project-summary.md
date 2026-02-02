@@ -580,7 +580,7 @@ Navigator.pop(context);
 │ [SingleChildScrollView]                 │
 │                                         │
 │  ┌─────────────────────────────────┐   │
-│  │        レベル 12                │   │ レベル表示カード
+│  │        Level 12                │   │ レベル表示カード
 │  │    ════════════════              │   │ (HeadUpDaisy 48pt)
 │  └─────────────────────────────────┘   │ 中央揃え、背景色あり
 │                                         │
@@ -608,7 +608,7 @@ Navigator.pop(context);
 │  │ 📅 今月の作業時間               │   │ Icons.calendar_today
 │  │    42時間 15分                  │   │ (2026年2月)
 │  │                                 │   │
-│  │ 📁 カテゴリ別作業時間（上位3件）│   │ Icons.folder
+│  │ 📁 カテゴリ別作業時間（上位5件）│   │ Icons.folder
 │  │    1. プログラミング: 50h 30m   │   │
 │  │    2. 資料作成: 30h 45m         │   │
 │  │    3. 会議: 25h 15m             │   │
@@ -655,7 +655,7 @@ Navigator.pop(context);
 
 2. **レベル表示カード:**
    - Container with padding & background color
-   - Text: "レベル {level}" 
+   - Text: "Level {level}" 
      - fontFamily: 'HeadUpDaisy'
      - fontSize: 48
      - color: `Color(0xFF287DFF)`
@@ -663,10 +663,11 @@ Navigator.pop(context);
 
 3. **XPカード:**
    - Container with border & padding
-   - "現在のXP" ラベル
+   - "現在のXP" ラベル + Icons.auto_awesome
    - "{currentXp} / {nextLevelXp}" (HeadUpDaisy, 32pt)
    - LinearProgressIndicator:
-     - value: currentXp / nextLevelXp
+     - value: (現在XP - 現在レベルbaseXP) / (次レベルXP - 現在レベルbaseXP)
+     - 現在レベル内での進捗を 0.0～1.0 に正規化
      - backgroundColor: Colors.grey[300]
      - color: `Color(0xFF287DFF)`
      - minHeight: 20
@@ -707,13 +708,19 @@ Navigator.pop(context);
 
 1. **レベル・XP情報:**
    - `userProgressProvider`から取得
-   - `XPCalculator.calculateNextLevelXp(level)` で次レベルXP算出
-   - `XPCalculator.getCurrentLevel(totalXp)` でレベル取得
-   - 進捗率: `(currentXp / nextLevelXp * 100).toStringAsFixed(1)`
+   - 次レベルXP: `XPCalculator.calculateNextLevelXp(level + 1)`
+   - 現在レベルbaseXP: `XPCalculator.calculateNextLevelXp(level)` (レベル0の場合0)
+   - レベル内XP: `xp - currentLevelBaseXp`
+   - レベル内必要XP: `nextLevelXp - currentLevelBaseXp`
+   - 進捗率: `((xpInCurrentLevel / xpNeededForLevel).clamp(0.0, 1.0) * 100).toStringAsFixed(1)`
+   - remaining XP: `(nextLevelXp - xp).clamp(0, ∞)`
 
 2. **総作業時間:**
-   - `UserProgress.totalWorkTime` (秒単位)
-   - フォーマット: "{時間}時間 {分}分"
+   - `workRecordsProvider`から全レコードを取得して再計算
+   - `records.fold<int>(0, (sum, record) => sum + record.duration)` (秒単位)
+   - フォーマット: "{X}時間 {Y}分"
+   - Note: 編集・削除に対して常に正確な値を表示するためrecordsから再計算
+   - レコード数が10万件を超える場合は月次集計への移行を検討（将来的な最適化）
 
 3. **連続作業日数:**
    - `UserProgress.consecutiveDays`
@@ -725,14 +732,14 @@ Navigator.pop(context);
    - 現在の月（year, month）でフィルタ
    - duration合計を時間・分に変換
 
-5. **カテゴリ別作業時間（上位3件）:**
+5. **カテゴリ別作業時間（上位5件）:**
    - 全WorkRecordをカテゴリごとにグループ化
    - Map<String, int> でカテゴリID → 合計秒数
    - 秒数の降順でソート
-   - 上位3件を取得
+   - 上位5件を取得
    - カテゴリ名を`categoriesProvider`から取得
    - フォーマット: "{順位}. {カテゴリ名}: {時間}h {分}m"
-   - 3件未満の場合は存在する分だけ表示
+   - 5件未満の場合は存在する分だけ表示
 
 6. **バッジ統計:**
    - `badgesProvider`から全バッジ取得

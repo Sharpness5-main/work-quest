@@ -160,7 +160,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
       ),
       child: Center(
         child: Text(
-          'レベル ${progress.level}',
+          'Level ${progress.level}',
           style: const TextStyle(
             fontFamily: 'HeadUpDaisy',
             fontSize: 48,
@@ -180,9 +180,11 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
         : 0;
     final xpInCurrentLevel = progress.xp - currentLevelBaseXp;
     final xpNeededForLevel = nextLevelXp - currentLevelBaseXp;
-    final progressValue = xpInCurrentLevel / xpNeededForLevel;
+    final progressValue = (xpInCurrentLevel / xpNeededForLevel).clamp(0.0, 1.0);
     final percentage = (progressValue * 100).toStringAsFixed(1);
-    final remaining = nextLevelXp - progress.xp;
+    final remaining = (nextLevelXp - progress.xp)
+        .clamp(0, double.infinity)
+        .toInt();
 
     return Container(
       padding: const EdgeInsets.all(16.0),
@@ -223,7 +225,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           ),
           const SizedBox(height: 12),
           LinearProgressIndicator(
-            value: progressValue.clamp(0.0, 1.0),
+            value: progressValue,
             backgroundColor: Colors.grey[300],
             color: const Color(0xFF287DFF),
             minHeight: 20,
@@ -264,6 +266,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     List<WorkCategory> categories,
   ) {
     // 総作業時間（recordsから直接計算）
+    // Note: 編集・削除に対して常に正確な値を表示するため、全レコードから再計算
+    // レコード数が10万件を超える場合は月次集計への移行を検討（Phase 6.x以降）
     final totalWorkTime = records.fold<int>(
       0,
       (sum, record) => sum + record.duration,
@@ -277,7 +281,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final thisMonthTime = _calculateThisMonthTime(records);
     final thisMonthStr = _formatDuration(thisMonthTime);
 
-    // カテゴリ別作業時間（上位3件）
+    // カテゴリ別作業時間（上位5件）
     final topCategories = _calculateTopCategories(records, categories);
 
     return Container(
@@ -310,7 +314,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           const SizedBox(height: 12),
           _buildStatItem(Icons.calendar_today, '今月の作業時間', thisMonthStr),
           const SizedBox(height: 12),
-          _buildStatItem(Icons.folder, 'カテゴリ別作業時間（上位3件）', ''),
+          _buildStatItem(Icons.folder, 'カテゴリ別作業時間（上位5件）', ''),
           if (topCategories.isEmpty)
             const Padding(
               padding: EdgeInsets.only(left: 32.0, top: 4),
@@ -582,7 +586,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     return thisMonth.fold<int>(0, (sum, record) => sum + record.duration);
   }
 
-  /// カテゴリ別作業時間の上位3件を計算
+  /// カテゴリ別作業時間の上位5件を計算
   List<Map<String, String>> _calculateTopCategories(
     List<WorkRecord> records,
     List<WorkCategory> categories,
@@ -600,11 +604,11 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final sortedEntries = categoryTimes.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
 
-    // 上位3件を取得
-    final top3 = sortedEntries.take(3).toList();
+    // 上位5件を取得
+    final top5 = sortedEntries.take(5).toList();
 
     // カテゴリ名と時間をフォーマット
-    return top3.map((entry) {
+    return top5.map((entry) {
       final categoryId = entry.key;
       final seconds = entry.value;
 

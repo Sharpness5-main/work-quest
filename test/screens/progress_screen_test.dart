@@ -20,7 +20,8 @@ void main() {
     late List<badge_model.Badge> testBadges;
 
     setUp(() {
-      final now = DateTime.now();
+      // 固定日時を使用（フレーク防止）
+      final now = DateTime(2026, 2, 2, 12, 0, 0); // 2026年2月2日 12:00:00
 
       testProgress = UserProgress(
         xp: 6000, // レベル3(5196XP)からレベル4(8000XP)の間
@@ -143,7 +144,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // レベル表示
-      expect(find.text('レベル 3'), findsOneWidget);
+      expect(find.text('Level 3'), findsOneWidget);
 
       // XP表示（現在のXP/次のレベルまでのXP）
       // レベル3: 6000XP、次のレベル4に必要なXP: 4^1.5 * 1000 = 8000
@@ -180,8 +181,9 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 
-      // 36000秒 = 10時間
-      expect(find.text('10時間'), findsOneWidget);
+      // recordsから再計算: 7200 + 3600 + 5400 + 1800 + 3600 = 21600秒 = 6時間
+      // Note: progress.totalWorkTimeではなく、全レコードの合計から計算
+      expect(find.text('6時間'), findsOneWidget);
     });
 
     testWidgets('TC-09-04: 連続作業日数が正しく表示されること', (tester) async {
@@ -325,7 +327,7 @@ void main() {
         level: 3,
         consecutiveDays: 10,
         totalWorkTime: 36000,
-        lastWorkDate: DateTime(2024, 1, 1), // 古い日付
+        lastWorkDate: DateTime(2024, 1, 1), // 古い日付（固定）
       );
 
       await tester.pumpWidget(
