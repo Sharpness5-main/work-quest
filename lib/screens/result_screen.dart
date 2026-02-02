@@ -12,6 +12,7 @@ import '../providers/badge_provider.dart';
 import '../providers/punch_card_provider.dart';
 import '../providers/work_record_provider.dart';
 import '../providers/timer_provider.dart';
+import '../utils/badge_ui_helpers.dart';
 
 /// ResultScreenに渡すパラメータ
 class ResultScreenParams {
@@ -546,6 +547,10 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                     // レベルアップ表示
                     if (_newLevel > _oldLevel) _buildLevelUpNotice(),
 
+                    // パンチカード表示
+                    _buildPunchCardSection(),
+                    const SizedBox(height: 16),
+
                     // 進捗情報
                     _buildProgressInfo(),
                     const SizedBox(height: 32),
@@ -775,8 +780,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
 
   /// バッジチップ
   Widget _buildBadgeChip(app_models.Badge badge) {
-    final color = _getRankColor(badge.rank);
-    final icon = _getBadgeIcon(badge.type);
+    final color = BadgeUiHelpers.getRankColor(badge.rank);
+    final icon = BadgeUiHelpers.getBadgeIcon(badge.type);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -806,42 +811,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     );
   }
 
-  /// ランクから色を取得
-  Color _getRankColor(BadgeRank rank) {
-    switch (rank) {
-      case BadgeRank.bronze:
-        return Colors.brown.shade400;
-      case BadgeRank.silver:
-        return Colors.grey.shade400;
-      case BadgeRank.gold:
-        return Colors.amber.shade600;
-      case BadgeRank.platinum:
-        return Colors.blueGrey.shade300;
-    }
-  }
-
-  /// バッジタイプからアイコンを取得
-  IconData _getBadgeIcon(BadgeType type) {
-    switch (type) {
-      case BadgeType.dailyWorker:
-        return Icons.work;
-      case BadgeType.longTime:
-        return Icons.timer;
-      case BadgeType.streak:
-        return Icons.local_fire_department;
-      case BadgeType.multiTask:
-        return Icons.view_module;
-      case BadgeType.marathon:
-        return Icons.run_circle;
-      case BadgeType.nighter:
-        return Icons.nightlight_round;
-      case BadgeType.mornings:
-        return Icons.wb_sunny;
-      case BadgeType.milestone:
-        return Icons.emoji_events;
-    }
-  }
-
   /// レベルアップ通知
   Widget _buildLevelUpNotice() {
     return Container(
@@ -855,6 +824,198 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
           color: Color(0xFFFF9800), // アクセントカラー
           fontWeight: FontWeight.bold,
         ),
+      ),
+    );
+  }
+
+  /// パンチカードセクション
+  Widget _buildPunchCardSection() {
+    final punchCardAsync = ref.watch(punchCardProvider);
+
+    return punchCardAsync.when(
+      data: (punchCard) {
+        return Container(
+          padding: const EdgeInsets.all(16.0),
+          decoration: BoxDecoration(
+            color: Colors.blue.shade50,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    '今週のパンチカード',
+                    style: TextStyle(
+                      fontFamily: 'MaruMonica',
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF287DFF),
+                    ),
+                  ),
+                  Text(
+                    '${punchCard.filledCount} / 15',
+                    style: const TextStyle(
+                      fontFamily: 'MaruMonica',
+                      fontSize: 14,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              _buildMiniPunchCardGrid(punchCard),
+              if (_xpBreakdown!.newSlotsCount > 0) ...[
+                const SizedBox(height: 8),
+                Text(
+                  '+${_xpBreakdown!.newSlotsCount}個新しいスロットを獲得しました！',
+                  style: const TextStyle(
+                    fontFamily: 'MaruMonica',
+                    fontSize: 12,
+                    color: Color(0xFF287DFF),
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
+    );
+  }
+
+  /// ミニパンチカードグリッド（5×3）
+  Widget _buildMiniPunchCardGrid(punchCard) {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 5,
+        childAspectRatio: 1.0,
+        crossAxisSpacing: 4,
+        mainAxisSpacing: 4,
+      ),
+      itemCount: 15,
+      itemBuilder: (context, index) {
+        final isFilled = index < punchCard.filledCount;
+
+        if (isFilled) {
+          final slot = punchCard.slots[index];
+          return _buildMiniFilledSlot(slot);
+        } else {
+          return _buildMiniEmptySlot();
+        }
+      },
+    );
+  }
+
+  /// ミニスロット：埋まっている
+  Widget _buildMiniFilledSlot(slot) {
+    final icon = BadgeUiHelpers.getBadgeIcon(slot.badgeType);
+    final rankColor = BadgeUiHelpers.getRankColor(slot.rank);
+
+    return InkWell(
+      onTap: () => _showBadgeDetail(slot),
+      borderRadius: BorderRadius.circular(4),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: rankColor, width: 2),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: rankColor, size: 16),
+            const SizedBox(height: 1),
+            Text(
+              slot.badgeType.label,
+              style: const TextStyle(
+                fontFamily: 'MaruMonica',
+                fontSize: 7,
+                color: Colors.black87,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// ミニスロット：空
+  Widget _buildMiniEmptySlot() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.grey[200],
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: Colors.grey[400]!, width: 1),
+      ),
+    );
+  }
+
+  /// バッジ詳細ダイアログを表示
+  void _showBadgeDetail(slot) {
+    final icon = BadgeUiHelpers.getBadgeIcon(slot.badgeType);
+    final rankColor = BadgeUiHelpers.getRankColor(slot.rank);
+    final description = BadgeUiHelpers.getBadgeDescription(slot.badgeType);
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Row(
+          children: [
+            Icon(icon, color: rankColor, size: 32),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    slot.badgeType.label,
+                    style: const TextStyle(
+                      fontFamily: 'MaruMonica',
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    slot.rank.label,
+                    style: TextStyle(
+                      fontFamily: 'MaruMonica',
+                      fontSize: 14,
+                      color: rankColor,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          description,
+          style: const TextStyle(
+            fontFamily: 'MaruMonica',
+            fontSize: 14,
+            height: 1.5,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text(
+              '閉じる',
+              style: TextStyle(fontFamily: 'MaruMonica'),
+            ),
+          ),
+        ],
       ),
     );
   }

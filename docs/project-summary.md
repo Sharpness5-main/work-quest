@@ -692,9 +692,9 @@ Navigator.pop(context);
    - 獲得バッジ数の合計表示
    - 種類別リスト（8種類全て、0個でも表示）:
      - BadgeType enum の順序通り
-     - "・{バッジ名}: {枚数}個"
+     - "・{  バッジ名}: {枚数}個"
    - ランク別リスト:
-     - 絵文字: 🥉🥈🥇💎
+     - Bronze, Silver, Gold, Platinum
      - "{rank}: {枚数}個"
 
 6. **パンチカードボタン:**
@@ -854,19 +854,236 @@ ElevatedButton(
 
 ---
 
-### S5.5：パンチカード画面
+### S5.5：パンチカード画面（PunchCardScreen）
 
-**UI配置：**
-- 「今週のパンチカード」ヘッダー（月曜日～表示日を表示）
-- 15個のスロット（グリッド形式）
-  - 埋まっているスロット：バッジ画像（種類・ランク）表示
-  - 空いているスロット：埋めた際に得られるXPをスロット内に表示
-- 前週・過去バッジ表示タブ（オプション）
+**画面の役割:**
+今週（月曜日～日曜日）に獲得したバッジを15スロットのグリッドで表示し、ボーナスXPの獲得状況を確認できる画面。
 
-**機能：**
-- 今週のパンチカード表示
-- バッジアイコン・ランク表示
-- スロット埋め時のボーナスXP確認
+**UI構成図:**
+
+```
+┌─────────────────────────────────────────┐
+│ パンチカード                            │ AppBar (leading/actions: なし)
+├─────────────────────────────────────────┤
+│ [SingleChildScrollView]                 │
+│                                         │
+│  ┌─────────────────────────────────┐   │
+│  │ 今週のパンチカード              │   │ ヘッダーセクション
+│  │ 2026/2/3 (月) ～ 2/9 (日)      │   │ MaruMonica 18pt
+│  └─────────────────────────────────┘   │ 中央揃え
+│                                         │
+│  ┌─────────────────────────────────┐   │
+│  │ 7 / 15 スロット達成             │   │ 進捗表示
+│  │ 獲得ボーナスXP: 900 XP          │   │ MaruMonica 16pt
+│  └─────────────────────────────────┘   │ 中央揃え
+│                                         │
+│  ┌─────────────────────────────────┐   │
+│  │ [スロットグリッド 5列×3行]        │   │ パンチカードグリッド
+│  │                                 │   │
+│  │  ┌────┬────┬────┬────┬────┐       │   │
+│  │  │🥉 │ 🥈 │    │    │    │       │   │ 1行目（スロット1-5）
+│  │  │ 🔥│  📊│ 600│ 800│1000│       │   │
+│  │  ├────┼────┼────┼────┼────┤       │   │ 2行目（スロット6-10）
+│  │  │    │    │    │    │    │       │   │
+│  │  │1500│2000│2500│3000│4000│       │   │
+│  │  ├────┼────┼────┼────┼────┤       │   │
+│  │  │    │    │    │    │    │       │   │ 3行目（スロット11-15）
+│  │  │5000│6000│7000│8500│10000│       │   │
+│  │  └────┴────┴────┴────┴────┘        │   │
+│  │                                    │   │
+│  │ ※ スロット内容:                    │   │ 凡例（小文字）
+│  │   ・埋まっている: バッジ表示         │   │ MaruMonica 12pt
+│  │     (Material Icon + ランク色枠線)   │   │
+│  │   ・空いている: ボーナスXP表示      │   │ MaruMonica 12pt
+│  └────────────────────────────────────┘   │
+│                                         │
+│  ┌─────────────────────────────────┐   │
+│  │ [閉じる]ボタン                   │   │ ElevatedButton
+│  └─────────────────────────────────┘   │ 画面下部、中央配置
+│                                         │
+└─────────────────────────────────────────┘
+```
+
+**UI要素詳細:**
+
+1. **AppBar:**
+   - タイトル: "パンチカード"
+   - leading: なし（閉じるボタンで戻る）
+   - actions: なし
+   - backgroundColor: `Color(0xFF287DFF)`
+   - elevation: 2
+
+2. **ヘッダーセクション:**
+   - Container with padding
+   - "今週のパンチカード" (MaruMonica, 18pt, bold)
+   - "YYYY/M/D (曜日) ～ M/D (曜日)" (週の月曜日～日曜日)
+   - textAlign: center
+   - color: Colors.black87
+
+3. **進捗表示:**
+   - Container with padding
+   - "{filledCount} / 15 スロット達成" (MaruMonica, 16pt)
+   - "獲得ボーナスXP: {totalBonusXp} XP" (MaruMonica, 16pt, bold)
+     - totalBonusXp: その週に獲得したパンチカードのボーナスXPの合計
+   - textAlign: center
+   - color: Colors.black87
+
+4. **パンチカードグリッド:**
+   - GridView.builder with:
+     - crossAxisCount: 5 (5列×3行)
+     - childAspectRatio: 1.0 (正方形)
+     - crossAxisSpacing: 8
+     - mainAxisSpacing: 8
+   - 各スロット（Container）:
+     - decoration: BoxDecoration with border
+     - borderRadius: BorderRadius.circular(8)
+     - **埋まっているスロット:**
+       - Material Icon表示（中央、サイズ 28）
+       - バッジ名テキスト（アイコンの下、フォントサイズ 9）
+       - ランク色の枠線（BorderSide width: 3）
+         - Bronze: `Colors.brown.shade400`
+         - Silver: `Colors.grey.shade400`
+         - Gold: `Colors.amber.shade600`
+         - Platinum: `Colors.blueGrey.shade300`
+       - 背景色: Colors.white
+     - **空いているスロット:**
+       - ボーナスXP表示（中央）
+       - Text: "{bonusXp} XP" (MaruMonica, 14pt)
+       - 背景色: Colors.grey[100]
+       - 枠線: Colors.grey[400] (BorderSide width: 1)
+
+6. **閉じるボタン:**
+   - ElevatedButton
+   - ラベル: "閉じる"
+   - onPressed: Navigator.pop()でProgressScreenに戻る
+   - padding: 16px vertical
+   - fontFamily: 'MaruMonica'
+   - backgroundColor: `Color(0xFF287DFF)`
+   - 画面下部中央配置
+
+**ロジック・計算:**
+
+1. **週の期間表示:**
+   - `PunchCard.weekStartDate`から取得
+   - 月曜日（weekStartDate）
+   - 日曜日（weekStartDate + 6日）
+   - フォーマット: "YYYY/M/D (曜日) ～ M/D (曜日)"
+   - 年は月曜日の年のみ表示、日曜日は省略（同年の場合）
+
+2. **スロット埋め状況:**
+   - `PunchCard.filledCount`: 埋まったスロット数 (0-15)
+   - `PunchCard.slots`: 埋まっているスロットのバッジ情報リスト
+   - GridView index (0-14) < filledCount: 埋まっている
+   - GridView index (0-14) >= filledCount: 空いている
+
+3. **バッジ表示（埋まっているスロット）:**
+   - `slots[index]`から取得:
+     - `badgeType`: BadgeType enum → Material Iconsマップ
+     - `rank`: BadgeRank enum → 枠線色マップ
+   - Material Iconsマップ：
+     - DailyWorker: Icons.work
+     - LongTime: Icons.timer
+     - Streak: Icons.local_fire_department
+     - MultiTask: Icons.view_module
+     - Marathon: Icons.run_circle
+     - Nighter: Icons.nightlight_round
+     - Mornings: Icons.wb_sunny
+     - Milestone: Icons.emoji_events
+
+4. **ボーナスXP表示（空いているスロット）:**
+   - `PunchCardManager.getBonusXpForSlot(index)` (index: 0-14)
+   - bonusXpArray:
+     ```dart
+     [200, 400, 600, 800, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 7000, 8500, 10000]
+     ```
+   - 空スロットには次に獲得できるボーナスXPを表示
+
+5. **獲得ボーナスXPの合計:**
+   - `filledCount`に基づいて計算:
+     ```dart
+     int totalBonusXp = 0;
+     for (int i = 0; i < filledCount; i++) {
+       totalBonusXp += PunchCardManager.bonusXpArray[i];
+     }
+     ```
+   - 例: 7スロット埋まっている場合
+     - 200 + 400 + 600 + 800 + 1000 + 1500 + 2000 = 6,500 XP
+
+**データフロー:**
+```
+PunchCardScreen
+  ↓ watch
+punchCardProvider → PunchCard (weekStartDate, slots, filledCount)
+  ↓ 参照
+PunchCardManager → getBonusXpForSlot(index), bonusXpArray
+  ↓ 参照
+Badge models (slots内) → badgeType, rank
+```
+
+**ナビゲーション:**
+
+**遷移元:**
+- S5（ProgressScreen）の「📋 パンチカードを見る」ボタン
+
+**遷移方法:**
+```dart
+// ProgressScreenから
+ElevatedButton(
+  onPressed: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => PunchCardScreen()),
+    );
+  },
+  child: const Text('📋 パンチカードを見る'),
+)
+
+// PunchCardScreenから戻る
+ElevatedButton(
+  onPressed: () {
+    Navigator.pop(context); // ProgressScreenに戻る
+  },
+  child: const Text('閉じる'),
+)
+```
+
+**エッジケース:**
+
+1. **データ未ロード時:**
+   - AsyncValue.loading → CircularProgressIndicator表示
+   - AsyncValue.error → エラーメッセージ表示
+
+2. **初回起動時（バッジなし）:**
+   - filledCount: 0
+   - 全スロットが空（ボーナスXP表示）
+   - 獲得ボーナスXP: 0 XP
+
+3. **全スロット埋まっている:**
+   - filledCount: 15
+   - 全スロットにバッジ表示
+   - 獲得ボーナスXP: 合計（200+400+...+10000 = 52,500 XP）
+
+4. **週リセット直後:**
+   - PunchCardManagerが自動的に新週のカードを生成
+   - filledCount: 0
+   - weekStartDate: 今週の月曜日
+
+**テスト項目:**
+- TC-10: パンチカード画面の表示
+  - 週期間表示の正確性
+  - スロット埋め状況の表示
+  - 全バッジタイプのMaterial Iconsの表示
+  - バッジ名テキストとランク色枠線の表示
+  - 空スロットのボーナスXP表示
+  - 進捗情報（X/15）の表示
+  - 獲得ボーナスXP合計の計算と表示
+  - 閉じるボタンでProgressScreenに戻る
+  - ProgressScreenからの遷移
+
+**依存関係:**
+- punchCardProvider
+- PunchCardManager
+- Badge models (BadgeType, BadgeRank)
 
 ---
 

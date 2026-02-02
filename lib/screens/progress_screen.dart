@@ -11,6 +11,7 @@ import '../models/work_category.dart';
 import '../models/badge.dart' as badge_model;
 import '../models/badge_enums.dart';
 import '../widgets/app_bottom_navigation.dart';
+import 'punch_card_screen.dart';
 
 /// S5: 進捗確認画面
 ///
@@ -50,23 +51,12 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     }
   }
 
-  /// SnackBar表示
-  void _showSnackBar(String message, {bool isError = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          message,
-          style: const TextStyle(fontFamily: 'MaruMonica'),
-        ),
-        backgroundColor: isError ? Colors.red : null,
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
   /// パンチカード表示ボタン押下
   void _onPunchCardTap() {
-    _showSnackBar('パンチカード機能は準備中です');
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const PunchCardScreen()),
+    );
   }
 
   @override
