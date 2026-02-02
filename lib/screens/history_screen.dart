@@ -378,14 +378,12 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           Navigator.pop(context);
         } else if (index == NavIndex.category) {
           // S2（作業内容管理画面）
-          Navigator.popAndPushNamed(context, '/category');
+          Navigator.pushReplacementNamed(context, '/category');
         } else if (index == NavIndex.history) {
           // S3（作業履歴画面） - 現在の画面なので何もしない
         } else if (index == NavIndex.progress) {
-          // TODO: S5（進捗確認画面）
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('進捗確認画面は準備中です')));
+          // S5（進捗確認画面）
+          Navigator.pushReplacementNamed(context, '/progress');
         }
       },
     );
