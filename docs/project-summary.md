@@ -938,7 +938,7 @@ ElevatedButton(
      - decoration: BoxDecoration with border
      - borderRadius: BorderRadius.circular(8)
      - **埋まっているスロット:**
-       - バッジ絵文字表示（中央、大きめ 32pt）
+       - バッジ絵文字表示（中央、大きめ 28pt）
        - ランク色の枠線（BorderSide width: 3）
          - Bronze: `Color(0xFFCD7F32)`
          - Silver: `Color(0xFFC0C0C0)`
