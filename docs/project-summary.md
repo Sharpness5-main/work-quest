@@ -816,7 +816,7 @@ ElevatedButton(
    - AsyncValue.error → エラーメッセージ表示
 
 2. **初回起動時（データなし）:**
-   - Level: 1
+   - Level: 0
    - XP: 0 / 1,000
    - 連続日数: 0日
    - 総作業時間: 0時間 0分
