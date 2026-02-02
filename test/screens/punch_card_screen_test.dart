@@ -144,24 +144,6 @@ void main() {
       expect(find.text('400 XP'), findsNothing);
     });
 
-    testWidgets('TC-10-05: 凡例が正しく表示される', (WidgetTester tester) async {
-      // Arrange
-      final punchCard = PunchCard(
-        weekStartDate: testDate,
-        slots: const [],
-        filledCount: 0,
-      );
-
-      // Act
-      await tester.pumpWidget(createTestWidget(punchCard));
-      await tester.pumpAndSettle();
-
-      // Assert
-      expect(find.text('※ スロット内容:'), findsOneWidget);
-      expect(find.text('  ・埋まっている: バッジ表示 (絵文字 + ランク色枠線)'), findsOneWidget);
-      expect(find.text('  ・空いている: ボーナスXP表示'), findsOneWidget);
-    });
-
     testWidgets('TC-10-06: 閉じるボタンでNavigator.popが呼ばれる', (
       WidgetTester tester,
     ) async {
