@@ -971,7 +971,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   }
 
   /// ミニスロット：埋まっている
-  Widget _buildMiniFilledSlot(slot) {
+  Widget _buildMiniFilledSlot(PunchCardSlot slot) {
     final icon = _getBadgeIcon(slot.badgeType);
     final rankColor = _getRankColor(slot.rank);
 
