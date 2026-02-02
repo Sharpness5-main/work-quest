@@ -284,7 +284,7 @@ void main() {
     });
 
     testWidgets('TC-09-11: データ未ロード時にローディング表示されること', (tester) async {
-      // ローディング状態をテストするために、Completerを使用
+      // プロバイダ未オーバーライド状態で初回描画のみ行い、ローディング表示を確認する
       await tester.pumpWidget(
         ProviderScope(child: const MaterialApp(home: ProgressScreen())),
       );
