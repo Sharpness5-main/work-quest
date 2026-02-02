@@ -951,14 +951,6 @@ ElevatedButton(
        - 背景色: Colors.grey[100]
        - 枠線: Colors.grey[400] (BorderSide width: 1)
 
-5. **凡例:**
-   - Padding内に小さいText
-   - 「※ スロット内容:」
-   - 「・埋まっている: バッジ表示 (絵文字 + ランク色枠線)」
-   - 「・空いている: ボーナスXP表示」
-   - fontSize: 12
-   - color: Colors.grey[700]
-
 6. **閉じるボタン:**
    - ElevatedButton
    - ラベル: "閉じる"
