@@ -946,7 +946,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   }
 
   /// ミニパンチカードグリッド（5×3）
-  Widget _buildMiniPunchCardGrid(punchCard) {
+  Widget _buildMiniPunchCardGrid(PunchCard punchCard) {
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
