@@ -692,9 +692,9 @@ Navigator.pop(context);
    - 獲得バッジ数の合計表示
    - 種類別リスト（8種類全て、0個でも表示）:
      - BadgeType enum の順序通り
-     - "・{バッジ名}: {枚数}個"
+     - "・{  バッジ名}: {枚数}個"
    - ランク別リスト:
-     - 絵文字: 🥉🥈🥇💎
+     - Bronze, Silver, Gold, Platinum
      - "{rank}: {枚数}個"
 
 6. **パンチカードボタン:**
@@ -893,7 +893,7 @@ ElevatedButton(
 │  │                                    │   │
 │  │ ※ スロット内容:                    │   │ 凡例（小文字）
 │  │   ・埋まっている: バッジ表示         │   │ MaruMonica 12pt
-│  │     (絵文字 + ランク色枠線)         │   │
+│  │     (Material Icon + ランク色枠線)   │   │
 │  │   ・空いている: ボーナスXP表示      │   │ MaruMonica 12pt
 │  └────────────────────────────────────┘   │
 │                                         │
@@ -938,7 +938,8 @@ ElevatedButton(
      - decoration: BoxDecoration with border
      - borderRadius: BorderRadius.circular(8)
      - **埋まっているスロット:**
-       - バッジ絵文字表示（中央、大きめ 28pt）
+       - Material Icon表示（中央、サイズ 28）
+       - バッジ名テキスト（アイコンの下、フォントサイズ 9）
        - ランク色の枠線（BorderSide width: 3）
          - Bronze: `Colors.brown.shade400`
          - Silver: `Colors.grey.shade400`
@@ -977,17 +978,17 @@ ElevatedButton(
 
 3. **バッジ表示（埋まっているスロット）:**
    - `slots[index]`から取得:
-     - `badgeType`: BadgeType enum → 絵文字マップ
+     - `badgeType`: BadgeType enum → Material Iconsマップ
      - `rank`: BadgeRank enum → 枠線色マップ
-   - 絵文字マップ（S1.5と同じ）:
-     - DailyWorker: 🔥
-     - LongTime: ⏰
-     - Streak: 🎯
-     - MultiTask: 📊
-     - Marathon: 🏃
-     - Nighter: 🌙
-     - Mornings: ☀️
-     - Milestone: 🏆
+   - Material Iconsマップ：
+     - DailyWorker: Icons.work
+     - LongTime: Icons.timer
+     - Streak: Icons.local_fire_department
+     - MultiTask: Icons.view_module
+     - Marathon: Icons.run_circle
+     - Nighter: Icons.nightlight_round
+     - Mornings: Icons.wb_sunny
+     - Milestone: Icons.emoji_events
 
 4. **ボーナスXP表示（空いているスロット）:**
    - `PunchCardManager.getBonusXpForSlot(index)` (index: 0-14)
@@ -1071,7 +1072,8 @@ ElevatedButton(
 - TC-10: パンチカード画面の表示
   - 週期間表示の正確性
   - スロット埋め状況の表示
-  - バッジ絵文字とランク色枠線の表示
+  - 全バッジタイプのMaterial Iconsの表示
+  - バッジ名テキストとランク色枠線の表示
   - 空スロットのボーナスXP表示
   - 進捗情報（X/15）の表示
   - 獲得ボーナスXP合計の計算と表示

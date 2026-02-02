@@ -210,10 +210,13 @@ void main() {
       expect(find.text('3 / 15 スロット達成'), findsOneWidget);
       expect(find.text('獲得ボーナスXP: 1200 XP'), findsOneWidget); // 200+400+600
 
-      // バッジ絵文字
-      expect(find.text('🎯'), findsOneWidget); // streak
-      expect(find.text('🏃'), findsOneWidget); // marathon
-      expect(find.text('🌙'), findsOneWidget); // nighter
+      // バッジアイコン（Material Icons）
+      expect(
+        find.byIcon(Icons.local_fire_department),
+        findsOneWidget,
+      ); // streak
+      expect(find.byIcon(Icons.run_circle), findsOneWidget); // marathon
+      expect(find.byIcon(Icons.nightlight_round), findsOneWidget); // nighter
 
       // 残りのスロット
       expect(find.text('800 XP'), findsOneWidget); // 4番目
@@ -276,9 +279,12 @@ void main() {
       // Assert - 全8種類のバッジアイコンが表示されている
       expect(find.byIcon(Icons.work), findsOneWidget); // dailyWorker
       expect(find.byIcon(Icons.timer), findsOneWidget); // longTime
-      expect(find.byIcon(Icons.local_fire_department), findsOneWidget); // streak
-      expect(find.byIcon(Icons.stacked_bar_chart), findsOneWidget); // multiTask
-      expect(find.byIcon(Icons.directions_run), findsOneWidget); // marathon
+      expect(
+        find.byIcon(Icons.local_fire_department),
+        findsOneWidget,
+      ); // streak
+      expect(find.byIcon(Icons.view_module), findsOneWidget); // multiTask
+      expect(find.byIcon(Icons.run_circle), findsOneWidget); // marathon
       expect(find.byIcon(Icons.nightlight_round), findsOneWidget); // nighter
       expect(find.byIcon(Icons.wb_sunny), findsOneWidget); // mornings
       expect(find.byIcon(Icons.emoji_events), findsOneWidget); // milestone
