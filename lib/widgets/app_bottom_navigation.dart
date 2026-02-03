@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../screens/home_screen.dart';
 
 /// アプリ共通のBottomNavigationBar
 ///
@@ -9,10 +10,7 @@ class AppBottomNavigation extends StatelessWidget {
   /// 0: ホーム, 1: カテゴリ, 2: 履歴, 3: 進捗
   final int currentIndex;
 
-  const AppBottomNavigation({
-    super.key,
-    required this.currentIndex,
-  });
+  const AppBottomNavigation({super.key, required this.currentIndex});
 
   /// タブタップ時の統一されたナビゲーション処理
   void _onTap(BuildContext context, int index) {
@@ -21,14 +19,15 @@ class AppBottomNavigation extends StatelessWidget {
       return;
     }
 
-    // ナビゲーション先のルート名
-    final routeName = _getRouteName(index);
-
     if (index == NavIndex.home) {
-      // ホーム画面に戻る場合は、スタックをクリアしてホームに戻る
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      // ホーム画面に戻る場合は、全てのルートを削除してホーム画面をプッシュ
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (context) => const HomeScreen()),
+        (route) => false, // 全てのルートを削除
+      );
     } else {
       // 他の画面への遷移: pushReplacementNamedで現在の画面を置き換え
+      final routeName = _getRouteName(index);
       Navigator.of(context).pushReplacementNamed(routeName);
     }
   }
