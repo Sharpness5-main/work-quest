@@ -23,11 +23,14 @@ class TimerState {
     Duration? elapsed,
     bool? isRunning,
     String? workingCategoryId,
+    bool clearWorkingCategoryId = false,
   }) {
     return TimerState(
       elapsed: elapsed ?? this.elapsed,
       isRunning: isRunning ?? this.isRunning,
-      workingCategoryId: workingCategoryId ?? this.workingCategoryId,
+      workingCategoryId: clearWorkingCategoryId
+          ? null
+          : (workingCategoryId ?? this.workingCategoryId),
     );
   }
 }
@@ -71,7 +74,7 @@ class TimerNotifier extends Notifier<TimerState> {
   /// タイマーを停止する
   void stopTimer() {
     _controller.stopTimer();
-    state = state.copyWith(isRunning: false, workingCategoryId: null);
+    state = state.copyWith(isRunning: false, clearWorkingCategoryId: true);
   }
 
   /// タイマーをリセットする
