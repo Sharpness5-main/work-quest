@@ -27,7 +27,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  /// 選択中のカテゴリとなってしまいまID
+  /// 選択中のカテゴリID
   String? _selectedCategoryId;
 
   /// XP計算機（ビルドごとの再作成を避ける）
