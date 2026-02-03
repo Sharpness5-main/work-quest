@@ -227,7 +227,6 @@ void main() {
       });
 
       test('条件を満たさない → バッジなし', () {
-        final now = DateTime.now();
         final badges = badgeManager.evaluateAllBadges(
           duration: 300, // 5分 → LongTime対象外
           dailyTotalTime: 300, // 5分 → Marathon対象外
@@ -244,7 +243,6 @@ void main() {
       });
 
       test('LongTime単独 → 1つのバッジ', () {
-        final now = DateTime.now();
         final badges = badgeManager.evaluateAllBadges(
           duration: 3600, // 60分 → LongTime銀
           dailyTotalTime: 300,
@@ -281,7 +279,6 @@ void main() {
       });
 
       test('DailyWorker + Nighter + Mornings（初回10分以上） → 複数バッジ', () {
-        final now = DateTime.now();
         final badges = badgeManager.evaluateAllBadges(
           duration: 600, // 10分
           dailyTotalTime: 600,
