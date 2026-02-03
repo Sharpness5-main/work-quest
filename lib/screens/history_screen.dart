@@ -6,7 +6,9 @@ import '../models/work_record.dart';
 import '../models/work_category.dart';
 import '../providers/work_record_provider.dart';
 import '../providers/category_provider.dart';
+import '../providers/timer_provider.dart';
 import '../widgets/app_bottom_navigation.dart';
+import '../widgets/timer_app_bar_widget.dart';
 import 'edit_record_screen.dart';
 
 /// S3: 作業履歴画面
@@ -129,11 +131,23 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   Widget build(BuildContext context) {
     final recordsAsync = ref.watch(workRecordsProvider);
     final categoriesAsync = ref.watch(categoriesProvider);
+    final timerState = ref.watch(timerProvider);
+    final isTimerRunning = timerState.isRunning;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('作業履歴'),
+        actions: [
+          if (isTimerRunning)
+            Padding(
+              padding: const EdgeInsets.only(right: 8.0),
+              child: Center(
+                child: TimerAppBarWidget(duration: timerState.elapsed),
+              ),
+            ),
+        ],
         elevation: 2,
+        backgroundColor: const Color(0xFF287DFF), // 青色
         automaticallyImplyLeading: false, // 左上の戻るボタンを非表示
       ),
       body: recordsAsync.when(
@@ -145,7 +159,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stack) => Center(child: Text('作業記録の読み込みエラー: $error')),
       ),
-      bottomNavigationBar: _buildBottomNavigation(context),
+      bottomNavigationBar: const AppBottomNavigation(
+        currentIndex: NavIndex.history,
+      ),
     );
   }
 
@@ -357,6 +373,18 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       ),
       trailing: const Icon(Icons.chevron_right),
       onTap: () {
+        // タイマー動作中は編集禁止
+        final isTimerRunning = ref.read(timerProvider).isRunning;
+        if (isTimerRunning) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('作業中は記録を編集できません。タイマーを停止してください。'),
+              backgroundColor: Colors.red,
+            ),
+          );
+          return;
+        }
+
         // S4（編集画面）への遷移
         Navigator.push(
           context,
@@ -364,27 +392,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             builder: (context) => EditRecordScreen(record: record),
           ),
         );
-      },
-    );
-  }
-
-  /// ボトムナビゲーション
-  Widget _buildBottomNavigation(BuildContext context) {
-    return AppBottomNavigation(
-      currentIndex: NavIndex.history,
-      onTap: (index) {
-        if (index == NavIndex.home) {
-          // S1（ホーム画面）に戻る
-          Navigator.pop(context);
-        } else if (index == NavIndex.category) {
-          // S2（作業内容管理画面）
-          Navigator.pushReplacementNamed(context, '/category');
-        } else if (index == NavIndex.history) {
-          // S3（作業履歴画面） - 現在の画面なので何もしない
-        } else if (index == NavIndex.progress) {
-          // S5（進捗確認画面）
-          Navigator.pushReplacementNamed(context, '/progress');
-        }
       },
     );
   }

@@ -417,8 +417,8 @@ class _MockTimerNotifier extends TimerNotifier {
   }
 
   @override
-  void startTimer() {
-    state = state.copyWith(isRunning: true);
+  void startTimer({String? categoryId}) {
+    state = state.copyWith(isRunning: true, workingCategoryId: categoryId);
   }
 
   @override

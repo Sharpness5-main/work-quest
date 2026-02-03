@@ -6,6 +6,8 @@ import '../providers/category_provider.dart';
 import '../controllers/xp_calculator.dart';
 import '../models/user_progress.dart';
 import '../models/work_category.dart';
+import '../widgets/app_bottom_navigation.dart';
+import '../widgets/timer_app_bar_widget.dart';
 import 'result_screen.dart';
 // CategoryScreen, HistoryScreen は named route (/category, /history) 経由で遷移
 
@@ -28,9 +30,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   /// 選択中のカテゴリID
   String? _selectedCategoryId;
 
-  /// 作業中のカテゴリID（タイマー開始時に保存、停止時にS1.5へ渡す）
-  String? _workingCategoryId;
-
   /// XP計算機（ビルドごとの再作成を避ける）
   static final _xpCalculator = XPCalculator();
 
@@ -48,6 +47,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           'Work Quest',
           style: TextStyle(fontFamily: 'MaruMonica'),
         ),
+        actions: [
+          if (isRunning)
+            Padding(
+              padding: const EdgeInsets.only(right: 8.0),
+              child: Center(child: TimerAppBarWidget(duration: timerDuration)),
+            ),
+        ],
         elevation: 0,
         backgroundColor: const Color(0xFF287DFF), // 青色
       ),
@@ -97,7 +103,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: _buildBottomNavigation(context),
+      bottomNavigationBar: const AppBottomNavigation(
+        currentIndex: NavIndex.home,
+      ),
     );
   }
 
@@ -420,9 +428,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     // 作業中のカテゴリ名を取得
     String? workingCategoryName;
-    if (isRunning && _workingCategoryId != null) {
+    final workingCategoryId = ref.watch(timerProvider).workingCategoryId;
+    if (isRunning && workingCategoryId != null) {
       final category = categories.firstWhere(
-        (c) => c.id == _workingCategoryId,
+        (c) => c.id == workingCategoryId,
         orElse: () =>
             WorkCategory(id: '', name: '不明なカテゴリ', createdAt: DateTime.now()),
       );
@@ -531,9 +540,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           );
                           return;
                         }
-                        // 作業中のカテゴリIDを保存
-                        _workingCategoryId = _selectedCategoryId;
-                        ref.read(timerProvider.notifier).startTimer();
+                        // タイマーを開始（カテゴリーIDを保存）
+                        ref
+                            .read(timerProvider.notifier)
+                            .startTimer(categoryId: _selectedCategoryId);
                       },
                 icon: const Icon(Icons.play_arrow),
                 label: const Text(
@@ -562,12 +572,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         final startTime = endTime.subtract(
                           Duration(seconds: durationSeconds),
                         );
-                        ref.read(timerProvider.notifier).stopTimer();
 
-                        // カテゴリ情報を取得
+                        // カテゴリー情報を取得
                         final categories =
                             ref.read(categoriesProvider).value ?? [];
-                        final categoryId = _workingCategoryId ?? '';
+                        final categoryId = timerState.workingCategoryId ?? '';
                         final category = categories.firstWhere(
                           (c) => c.id == categoryId,
                           orElse: () => WorkCategory(
@@ -576,7 +585,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             createdAt: DateTime.now(),
                           ),
                         );
-
+                        // タイマーを停止
+                        ref.read(timerProvider.notifier).stopTimer();
                         // S1.5（結果確認画面）に遷移
                         Navigator.of(context).push(
                           MaterialPageRoute(
@@ -612,35 +622,4 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// ボトムナビゲーション
-  Widget _buildBottomNavigation(BuildContext context) {
-    return BottomNavigationBar(
-      type: BottomNavigationBarType.fixed,
-      selectedItemColor: const Color(0xFF287DFF),
-      unselectedItemColor: Colors.grey,
-      selectedLabelStyle: const TextStyle(fontFamily: 'MaruMonica'),
-      unselectedLabelStyle: const TextStyle(fontFamily: 'MaruMonica'),
-      items: const [
-        BottomNavigationBarItem(icon: Icon(Icons.home), label: 'ホーム'),
-        BottomNavigationBarItem(icon: Icon(Icons.category), label: 'カテゴリ'),
-        BottomNavigationBarItem(icon: Icon(Icons.history), label: '履歴'),
-        BottomNavigationBarItem(icon: Icon(Icons.trending_up), label: '進捗'),
-      ],
-      currentIndex: 0,
-      onTap: (index) {
-        // ナビゲーション処理（named route で統一）
-        if (index == 0) {
-          // S1（ホーム画面） - 現在の画面なので何もしない
-        } else if (index == 1) {
-          // S2（作業内容管理画面）
-          Navigator.pushNamed(context, '/category');
-        } else if (index == 2) {
-          // S3（作業履歴画面）
-          Navigator.pushNamed(context, '/history');
-        } else if (index == 3) {
-          // S5（進捗確認画面）
-          Navigator.pushNamed(context, '/progress');
-        }
-      },
-    );
-  }
 }

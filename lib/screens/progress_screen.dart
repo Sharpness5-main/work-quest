@@ -4,6 +4,7 @@ import '../providers/user_progress_provider.dart';
 import '../providers/work_record_provider.dart';
 import '../providers/category_provider.dart';
 import '../providers/badge_provider.dart';
+import '../providers/timer_provider.dart';
 import '../controllers/xp_calculator.dart';
 import '../models/user_progress.dart';
 import '../models/work_record.dart';
@@ -11,6 +12,7 @@ import '../models/work_category.dart';
 import '../models/badge.dart' as badge_model;
 import '../models/badge_enums.dart';
 import '../widgets/app_bottom_navigation.dart';
+import '../widgets/timer_app_bar_widget.dart';
 import 'punch_card_screen.dart';
 
 /// S5: 進捗確認画面
@@ -32,25 +34,6 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   /// XP計算機（ビルドごとの再作成を避ける）
   static final _xpCalculator = XPCalculator();
 
-  /// BottomNavigationBarのタップ処理
-  void _onNavTap(int index) {
-    if (index == NavIndex.progress) {
-      // 既に進捗画面にいる場合は何もしない
-      return;
-    }
-
-    if (index == NavIndex.home) {
-      // S1（ホーム画面）に戻る
-      Navigator.popUntil(context, (route) => route.isFirst);
-    } else if (index == NavIndex.category) {
-      // S2（作業内容管理画面）
-      Navigator.pushReplacementNamed(context, '/category');
-    } else if (index == NavIndex.history) {
-      // S3（履歴画面）
-      Navigator.pushReplacementNamed(context, '/history');
-    }
-  }
-
   /// パンチカード表示ボタン押下
   void _onPunchCardTap() {
     Navigator.push(
@@ -65,10 +48,21 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final workRecordsAsync = ref.watch(workRecordsProvider);
     final categoriesAsync = ref.watch(categoriesProvider);
     final badgesAsync = ref.watch(badgesProvider);
+    final timerState = ref.watch(timerProvider);
+    final isTimerRunning = timerState.isRunning;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('進捗確認', style: TextStyle(fontFamily: 'MaruMonica')),
+        actions: [
+          if (isTimerRunning)
+            Padding(
+              padding: const EdgeInsets.only(right: 8.0),
+              child: Center(
+                child: TimerAppBarWidget(duration: timerState.elapsed),
+              ),
+            ),
+        ],
         automaticallyImplyLeading: false, // 戻るボタンなし
         elevation: 2,
         backgroundColor: const Color(0xFF287DFF),
@@ -132,9 +126,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: AppBottomNavigation(
+      bottomNavigationBar: const AppBottomNavigation(
         currentIndex: NavIndex.progress,
-        onTap: _onNavTap,
       ),
     );
   }

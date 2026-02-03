@@ -350,7 +350,7 @@ void main() {
       });
 
       test('should save and load punch card with slots', () async {
-        final slots = [
+        const slots = [
           PunchCardSlot(
             badgeId: 'badge_001',
             badgeType: BadgeType.dailyWorker,
@@ -417,7 +417,7 @@ void main() {
 
         final secondCard = PunchCard(
           weekStartDate: DateTime(2026, 1, 26),
-          slots: [
+          slots: const [
             PunchCardSlot(
               badgeId: 'badge_new',
               badgeType: BadgeType.streak,

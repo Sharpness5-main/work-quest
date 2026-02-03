@@ -247,9 +247,9 @@
 - [-] 5.7.11 前週・過去バッジ表示タブ実装（オプション）
 
 ### 5.8 ナビゲーション統合
-- [ ] 5.8.1 画面遷移ロジック統一
-- [ ] 5.8.2 BottomNavigationBar 実装
-- [ ] 5.8.3 Stack/Navigator パターンの統一
+- [x] 5.8.1 画面遷移ロジック統一
+- [x] 5.8.2 BottomNavigationBar 実装
+- [x] 5.8.3 Stack/Navigator パターンの統一
 
 ---
 

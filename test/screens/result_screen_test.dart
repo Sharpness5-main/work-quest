@@ -357,7 +357,7 @@ class _MockTimerNotifier extends TimerNotifier {
   TimerState build() => const TimerState();
 
   @override
-  void startTimer() {}
+  void startTimer({String? categoryId}) {}
 
   @override
   void stopTimer() {}

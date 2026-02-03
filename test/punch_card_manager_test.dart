@@ -22,9 +22,17 @@ void main() {
       });
 
       test('should return existing card when no reset needed', () {
-        final mondayDate = DateTime(2026, 1, 19); // Monday
+        // 今週の月曜日を取得
+        final now = DateTime.now();
+        final mondayDate = now.subtract(Duration(days: now.weekday - 1));
+        final mondayStart = DateTime(
+          mondayDate.year,
+          mondayDate.month,
+          mondayDate.day,
+        );
+
         final existingCard = PunchCard(
-          weekStartDate: mondayDate,
+          weekStartDate: mondayStart,
           slots: const [],
           filledCount: 0,
         );
@@ -194,7 +202,9 @@ void main() {
       test('should return false for current week\'s card', () {
         // Get the current week's Monday
         final now = DateTime.now();
-        final currentWeekStart = manager.getWeeklyReset(now).subtract(const Duration(days: 7));
+        final currentWeekStart = manager
+            .getWeeklyReset(now)
+            .subtract(const Duration(days: 7));
 
         // Card created at the start of current week should not need reset
         final needsReset = manager.needsReset(currentWeekStart);
@@ -205,7 +215,9 @@ void main() {
       test('should return true for old week\'s card', () {
         // Create a date from 2 weeks ago
         final twoWeeksAgo = DateTime.now().subtract(const Duration(days: 14));
-        final oldWeekStart = manager.getWeeklyReset(twoWeeksAgo).subtract(const Duration(days: 7));
+        final oldWeekStart = manager
+            .getWeeklyReset(twoWeeksAgo)
+            .subtract(const Duration(days: 7));
 
         final needsReset = manager.needsReset(oldWeekStart);
 
@@ -428,10 +440,7 @@ void main() {
       });
 
       test('bonusXpArray should have correct length', () {
-        expect(
-          PunchCardManager.bonusXpArray.length,
-          PunchCardManager.maxSlots,
-        );
+        expect(PunchCardManager.bonusXpArray.length, PunchCardManager.maxSlots);
       });
 
       test('bonusXpArray values should match specification', () {

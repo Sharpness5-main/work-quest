@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/category_provider.dart';
+import '../providers/timer_provider.dart';
 import '../models/work_category.dart';
 import '../widgets/app_bottom_navigation.dart';
+import '../widgets/timer_app_bar_widget.dart';
 
 /// S2: 作業内容管理画面
 ///
@@ -34,6 +36,13 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
 
   /// カテゴリ追加処理
   Future<void> _addCategory() async {
+    // タイマー動作中は編集禁止
+    final isTimerRunning = ref.read(timerProvider).isRunning;
+    if (isTimerRunning) {
+      _showSnackBar('作業中はカテゴリーを追加できません。タイマーを停止してください。', isError: true);
+      return;
+    }
+
     final name = _nameController.text.trim();
 
     // 入力検証
@@ -84,6 +93,13 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
 
   /// カテゴリ削除処理
   Future<void> _deleteCategory(WorkCategory category) async {
+    // タイマー動作中は編集禁止
+    final isTimerRunning = ref.read(timerProvider).isRunning;
+    if (isTimerRunning) {
+      _showSnackBar('作業中はカテゴリーを削除できません。タイマーを停止してください。', isError: true);
+      return;
+    }
+
     // 削除確認ダイアログ
     final confirmed = await _showDeleteConfirmationDialog(category.name);
     if (!confirmed) {
@@ -148,10 +164,21 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
   @override
   Widget build(BuildContext context) {
     final categoriesAsync = ref.watch(categoriesProvider);
+    final timerState = ref.watch(timerProvider);
+    final isTimerRunning = timerState.isRunning;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('作業内容管理', style: TextStyle(fontFamily: 'MaruMonica')),
+        actions: [
+          if (isTimerRunning)
+            Padding(
+              padding: const EdgeInsets.only(right: 8.0),
+              child: Center(
+                child: TimerAppBarWidget(duration: timerState.elapsed),
+              ),
+            ),
+        ],
         elevation: 0,
         backgroundColor: const Color(0xFF287DFF), // 青色
         automaticallyImplyLeading: false, // 戻るボタンを非表示
@@ -161,7 +188,9 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => _buildErrorWidget(error.toString()),
       ),
-      bottomNavigationBar: _buildBottomNavigation(context),
+      bottomNavigationBar: const AppBottomNavigation(
+        currentIndex: NavIndex.category,
+      ),
     );
   }
 
@@ -375,27 +404,6 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  /// ボトムナビゲーション
-  Widget _buildBottomNavigation(BuildContext context) {
-    return AppBottomNavigation(
-      currentIndex: NavIndex.category,
-      onTap: (index) {
-        if (index == NavIndex.home) {
-          // S1（ホーム画面）に戻る
-          Navigator.pop(context);
-        } else if (index == NavIndex.category) {
-          // S2（カテゴリ画面） - 現在の画面なので何もしない
-        } else if (index == NavIndex.history) {
-          // S3（履歴画面）へ
-          Navigator.pushReplacementNamed(context, '/history');
-        } else if (index == NavIndex.progress) {
-          // S5（進捗確認画面）へ
-          Navigator.pushReplacementNamed(context, '/progress');
-        }
-      },
     );
   }
 }
