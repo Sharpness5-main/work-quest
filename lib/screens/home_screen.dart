@@ -7,6 +7,7 @@ import '../controllers/xp_calculator.dart';
 import '../models/user_progress.dart';
 import '../models/work_category.dart';
 import '../widgets/app_bottom_navigation.dart';
+import '../widgets/timer_app_bar_widget.dart';
 import 'result_screen.dart';
 // CategoryScreen, HistoryScreen は named route (/category, /history) 経由で遷移
 
@@ -26,11 +27,8 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  /// 選択中のカテゴリID
+  /// 選択中のカテゴリとなってしまいまID
   String? _selectedCategoryId;
-
-  /// 作業中のカテゴリID（タイマー開始時に保存、停止時にS1.5へ渡す）
-  String? _workingCategoryId;
 
   /// XP計算機（ビルドごとの再作成を避ける）
   static final _xpCalculator = XPCalculator();
@@ -49,6 +47,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           'Work Quest',
           style: TextStyle(fontFamily: 'MaruMonica'),
         ),
+        actions: [
+          if (isRunning)
+            Padding(
+              padding: const EdgeInsets.only(right: 8.0),
+              child: Center(child: TimerAppBarWidget(duration: timerDuration)),
+            ),
+        ],
         elevation: 0,
         backgroundColor: const Color(0xFF287DFF), // 青色
       ),
@@ -423,9 +428,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     // 作業中のカテゴリ名を取得
     String? workingCategoryName;
-    if (isRunning && _workingCategoryId != null) {
+    final workingCategoryId = ref.watch(timerProvider).workingCategoryId;
+    if (isRunning && workingCategoryId != null) {
       final category = categories.firstWhere(
-        (c) => c.id == _workingCategoryId,
+        (c) => c.id == workingCategoryId,
         orElse: () =>
             WorkCategory(id: '', name: '不明なカテゴリ', createdAt: DateTime.now()),
       );
@@ -534,9 +540,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           );
                           return;
                         }
-                        // 作業中のカテゴリIDを保存
-                        _workingCategoryId = _selectedCategoryId;
-                        ref.read(timerProvider.notifier).startTimer();
+                        // タイマーを開始（カテゴリーIDを保存）
+                        ref
+                            .read(timerProvider.notifier)
+                            .startTimer(categoryId: _selectedCategoryId);
                       },
                 icon: const Icon(Icons.play_arrow),
                 label: const Text(
@@ -565,12 +572,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         final startTime = endTime.subtract(
                           Duration(seconds: durationSeconds),
                         );
-                        ref.read(timerProvider.notifier).stopTimer();
 
-                        // カテゴリ情報を取得
+                        // カテゴリー情報を取得
                         final categories =
                             ref.read(categoriesProvider).value ?? [];
-                        final categoryId = _workingCategoryId ?? '';
+                        final categoryId = timerState.workingCategoryId ?? '';
                         final category = categories.firstWhere(
                           (c) => c.id == categoryId,
                           orElse: () => WorkCategory(
@@ -579,7 +585,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             createdAt: DateTime.now(),
                           ),
                         );
-
+                        // タイマーを停止
+                        ref.read(timerProvider.notifier).stopTimer();
                         // S1.5（結果確認画面）に遷移
                         Navigator.of(context).push(
                           MaterialPageRoute(

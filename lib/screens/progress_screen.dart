@@ -4,6 +4,7 @@ import '../providers/user_progress_provider.dart';
 import '../providers/work_record_provider.dart';
 import '../providers/category_provider.dart';
 import '../providers/badge_provider.dart';
+import '../providers/timer_provider.dart';
 import '../controllers/xp_calculator.dart';
 import '../models/user_progress.dart';
 import '../models/work_record.dart';
@@ -11,6 +12,7 @@ import '../models/work_category.dart';
 import '../models/badge.dart' as badge_model;
 import '../models/badge_enums.dart';
 import '../widgets/app_bottom_navigation.dart';
+import '../widgets/timer_app_bar_widget.dart';
 import 'punch_card_screen.dart';
 
 /// S5: 進捗確認画面
@@ -46,10 +48,21 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final workRecordsAsync = ref.watch(workRecordsProvider);
     final categoriesAsync = ref.watch(categoriesProvider);
     final badgesAsync = ref.watch(badgesProvider);
+    final timerState = ref.watch(timerProvider);
+    final isTimerRunning = timerState.isRunning;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('進捗確認', style: TextStyle(fontFamily: 'MaruMonica')),
+        actions: [
+          if (isTimerRunning)
+            Padding(
+              padding: const EdgeInsets.only(right: 8.0),
+              child: Center(
+                child: TimerAppBarWidget(duration: timerState.elapsed),
+              ),
+            ),
+        ],
         automaticallyImplyLeading: false, // 戻るボタンなし
         elevation: 2,
         backgroundColor: const Color(0xFF287DFF),

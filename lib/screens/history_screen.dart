@@ -6,7 +6,9 @@ import '../models/work_record.dart';
 import '../models/work_category.dart';
 import '../providers/work_record_provider.dart';
 import '../providers/category_provider.dart';
+import '../providers/timer_provider.dart';
 import '../widgets/app_bottom_navigation.dart';
+import '../widgets/timer_app_bar_widget.dart';
 import 'edit_record_screen.dart';
 
 /// S3: 作業履歴画面
@@ -129,11 +131,23 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   Widget build(BuildContext context) {
     final recordsAsync = ref.watch(workRecordsProvider);
     final categoriesAsync = ref.watch(categoriesProvider);
+    final timerState = ref.watch(timerProvider);
+    final isTimerRunning = timerState.isRunning;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('作業履歴'),
+        actions: [
+          if (isTimerRunning)
+            Padding(
+              padding: const EdgeInsets.only(right: 8.0),
+              child: Center(
+                child: TimerAppBarWidget(duration: timerState.elapsed),
+              ),
+            ),
+        ],
         elevation: 2,
+        backgroundColor: const Color(0xFF287DFF), // 青色
         automaticallyImplyLeading: false, // 左上の戻るボタンを非表示
       ),
       body: recordsAsync.when(
@@ -359,6 +373,18 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       ),
       trailing: const Icon(Icons.chevron_right),
       onTap: () {
+        // タイマー動作中は編集禁止
+        final isTimerRunning = ref.read(timerProvider).isRunning;
+        if (isTimerRunning) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('作業中は記録を編集できません。タイマーを停止してください。'),
+              backgroundColor: Colors.red,
+            ),
+          );
+          return;
+        }
+
         // S4（編集画面）への遷移
         Navigator.push(
           context,

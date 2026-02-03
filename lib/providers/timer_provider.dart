@@ -11,13 +11,23 @@ import '../controllers/timer_controller.dart';
 class TimerState {
   final Duration elapsed;
   final bool isRunning;
+  final String? workingCategoryId;
 
-  const TimerState({this.elapsed = Duration.zero, this.isRunning = false});
+  const TimerState({
+    this.elapsed = Duration.zero,
+    this.isRunning = false,
+    this.workingCategoryId,
+  });
 
-  TimerState copyWith({Duration? elapsed, bool? isRunning}) {
+  TimerState copyWith({
+    Duration? elapsed,
+    bool? isRunning,
+    String? workingCategoryId,
+  }) {
     return TimerState(
       elapsed: elapsed ?? this.elapsed,
       isRunning: isRunning ?? this.isRunning,
+      workingCategoryId: workingCategoryId ?? this.workingCategoryId,
     );
   }
 }
@@ -53,15 +63,15 @@ class TimerNotifier extends Notifier<TimerState> {
   }
 
   /// タイマーを開始する
-  void startTimer() {
+  void startTimer({String? categoryId}) {
     _controller.startTimer();
-    state = state.copyWith(isRunning: true);
+    state = state.copyWith(isRunning: true, workingCategoryId: categoryId);
   }
 
   /// タイマーを停止する
   void stopTimer() {
     _controller.stopTimer();
-    state = state.copyWith(isRunning: false);
+    state = state.copyWith(isRunning: false, workingCategoryId: null);
   }
 
   /// タイマーをリセットする

@@ -4,6 +4,7 @@ import '../models/work_record.dart';
 import '../models/work_category.dart';
 import '../providers/work_record_provider.dart';
 import '../providers/category_provider.dart';
+import '../providers/timer_provider.dart';
 
 /// S4: 作業記録編集画面
 ///
@@ -233,6 +234,13 @@ class _EditRecordScreenState extends ConsumerState<EditRecordScreen> {
 
   /// 保存処理
   Future<void> _save() async {
+    // タイマー動作中は保存禁止
+    final isTimerRunning = ref.read(timerProvider).isRunning;
+    if (isTimerRunning) {
+      _showSnackBar('作業中は記録を保存できません。タイマーを停止してください。', isError: true);
+      return;
+    }
+
     if (!_validate()) return;
 
     // 元の日付を保持して新しいWorkRecordを作成
@@ -279,6 +287,13 @@ class _EditRecordScreenState extends ConsumerState<EditRecordScreen> {
 
   /// 削除処理
   Future<void> _delete() async {
+    // タイマー動作中は削除禁止
+    final isTimerRunning = ref.read(timerProvider).isRunning;
+    if (isTimerRunning) {
+      _showSnackBar('作業中は記録を削除できません。タイマーを停止してください。', isError: true);
+      return;
+    }
+
     // 確認ダイアログ表示
     final confirmed = await showDialog<bool>(
       context: context,
