@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -61,10 +60,6 @@ class PunchCardScreen extends ConsumerWidget {
           ),
         ),
       ),
-      // 開発用：DEBUGモード時のみダミーバッジ追加ボタンを表示
-      floatingActionButton: kDebugMode
-          ? _buildDebugFAB(context, ref, punchCardAsync)
-          : null,
     );
   }
 
@@ -268,151 +263,6 @@ class PunchCardScreen extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  /// 開発用：ダミーバッジ追加用のフローティングアクションボタン
-  Widget? _buildDebugFAB(
-    BuildContext context,
-    WidgetRef ref,
-    AsyncValue<PunchCard> punchCardAsync,
-  ) {
-    return punchCardAsync.maybeWhen(
-      data: (punchCard) {
-        // すでに15個埋まっている場合は非表示
-        if (punchCard.filledCount >= 15) {
-          return null;
-        }
-
-        return FloatingActionButton.extended(
-          onPressed: () => _showDebugMenu(context, ref, punchCard),
-          backgroundColor: Colors.orange,
-          icon: const Icon(Icons.bug_report),
-          label: const Text('デバッグ', style: TextStyle(fontFamily: 'MaruMonica')),
-        );
-      },
-      orElse: () => null,
-    );
-  }
-
-  /// 開発用：ダミーバッジ追加メニューを表示
-  void _showDebugMenu(
-    BuildContext context,
-    WidgetRef ref,
-    PunchCard currentCard,
-  ) {
-    final remainingSlots = 15 - currentCard.filledCount;
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text(
-          '開発用メニュー',
-          style: TextStyle(fontFamily: 'MaruMonica'),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '現在: ${currentCard.filledCount}/15 スロット',
-              style: const TextStyle(fontFamily: 'MaruMonica'),
-            ),
-            Text(
-              '残り: $remainingSlots スロット',
-              style: const TextStyle(fontFamily: 'MaruMonica'),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'ダミーバッジを追加:',
-              style: TextStyle(
-                fontFamily: 'MaruMonica',
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text(
-              'キャンセル',
-              style: TextStyle(fontFamily: 'MaruMonica'),
-            ),
-          ),
-          if (remainingSlots >= 1)
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-                _addDummyBadges(context, ref, currentCard, 1);
-              },
-              child: const Text(
-                '+1個',
-                style: TextStyle(fontFamily: 'MaruMonica'),
-              ),
-            ),
-          if (remainingSlots >= 3)
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-                _addDummyBadges(context, ref, currentCard, 3);
-              },
-              child: const Text(
-                '+3個',
-                style: TextStyle(fontFamily: 'MaruMonica'),
-              ),
-            ),
-          if (remainingSlots >= 5)
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-                _addDummyBadges(context, ref, currentCard, 5);
-              },
-              child: const Text(
-                '+5個',
-                style: TextStyle(fontFamily: 'MaruMonica'),
-              ),
-            ),
-          if (remainingSlots > 0)
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-                _addDummyBadges(context, ref, currentCard, remainingSlots);
-              },
-              child: Text(
-                '全て埋める ($remainingSlots個)',
-                style: const TextStyle(fontFamily: 'MaruMonica'),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  /// 開発用：ダミーバッジを追加してプロバイダーを更新
-  Future<void> _addDummyBadges(
-    BuildContext context,
-    WidgetRef ref,
-    PunchCard currentCard,
-    int count,
-  ) async {
-    final manager = PunchCardManager();
-    final updatedCard = manager.addDummyBadges(currentCard, count);
-
-    // プロバイダーの状態を直接更新
-    await ref.read(punchCardProvider.notifier).updatePunchCard(updatedCard);
-
-    // スナックバーで通知
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'ダミーバッジを$count個追加しました',
-            style: const TextStyle(fontFamily: 'MaruMonica'),
-          ),
-          duration: const Duration(seconds: 2),
-        ),
-      );
-    }
   }
 
   /// バッジ詳細ダイアログを表示

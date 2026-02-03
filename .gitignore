@@ -10,6 +10,11 @@
 .svn/
 migrate_working_dir/
 
+# Office temporary files
+~$*.xlsx
+~$*.docx
+~$*.pptx
+
 # IntelliJ related
 *.iml
 *.ipr
