@@ -32,25 +32,6 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   /// XP計算機（ビルドごとの再作成を避ける）
   static final _xpCalculator = XPCalculator();
 
-  /// BottomNavigationBarのタップ処理
-  void _onNavTap(int index) {
-    if (index == NavIndex.progress) {
-      // 既に進捗画面にいる場合は何もしない
-      return;
-    }
-
-    if (index == NavIndex.home) {
-      // S1（ホーム画面）に戻る
-      Navigator.popUntil(context, (route) => route.isFirst);
-    } else if (index == NavIndex.category) {
-      // S2（作業内容管理画面）
-      Navigator.pushReplacementNamed(context, '/category');
-    } else if (index == NavIndex.history) {
-      // S3（履歴画面）
-      Navigator.pushReplacementNamed(context, '/history');
-    }
-  }
-
   /// パンチカード表示ボタン押下
   void _onPunchCardTap() {
     Navigator.push(
@@ -132,9 +113,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: AppBottomNavigation(
+      bottomNavigationBar: const AppBottomNavigation(
         currentIndex: NavIndex.progress,
-        onTap: _onNavTap,
       ),
     );
   }

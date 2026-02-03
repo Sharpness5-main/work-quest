@@ -145,7 +145,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stack) => Center(child: Text('作業記録の読み込みエラー: $error')),
       ),
-      bottomNavigationBar: _buildBottomNavigation(context),
+      bottomNavigationBar: const AppBottomNavigation(
+        currentIndex: NavIndex.history,
+      ),
     );
   }
 
@@ -364,27 +366,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             builder: (context) => EditRecordScreen(record: record),
           ),
         );
-      },
-    );
-  }
-
-  /// ボトムナビゲーション
-  Widget _buildBottomNavigation(BuildContext context) {
-    return AppBottomNavigation(
-      currentIndex: NavIndex.history,
-      onTap: (index) {
-        if (index == NavIndex.home) {
-          // S1（ホーム画面）に戻る
-          Navigator.pop(context);
-        } else if (index == NavIndex.category) {
-          // S2（作業内容管理画面）
-          Navigator.pushReplacementNamed(context, '/category');
-        } else if (index == NavIndex.history) {
-          // S3（作業履歴画面） - 現在の画面なので何もしない
-        } else if (index == NavIndex.progress) {
-          // S5（進捗確認画面）
-          Navigator.pushReplacementNamed(context, '/progress');
-        }
       },
     );
   }

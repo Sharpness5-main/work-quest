@@ -22,9 +22,13 @@ void main() {
       });
 
       test('should return existing card when no reset needed', () {
-        final mondayDate = DateTime(2026, 1, 19); // Monday
+        // 今週の月曜日を取得
+        final now = DateTime.now();
+        final mondayDate = now.subtract(Duration(days: now.weekday - 1));
+        final mondayStart = DateTime(mondayDate.year, mondayDate.month, mondayDate.day);
+        
         final existingCard = PunchCard(
-          weekStartDate: mondayDate,
+          weekStartDate: mondayStart,
           slots: const [],
           filledCount: 0,
         );

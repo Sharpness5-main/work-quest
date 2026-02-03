@@ -161,7 +161,9 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => _buildErrorWidget(error.toString()),
       ),
-      bottomNavigationBar: _buildBottomNavigation(context),
+      bottomNavigationBar: const AppBottomNavigation(
+        currentIndex: NavIndex.category,
+      ),
     );
   }
 
@@ -375,27 +377,6 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  /// ボトムナビゲーション
-  Widget _buildBottomNavigation(BuildContext context) {
-    return AppBottomNavigation(
-      currentIndex: NavIndex.category,
-      onTap: (index) {
-        if (index == NavIndex.home) {
-          // S1（ホーム画面）に戻る
-          Navigator.pop(context);
-        } else if (index == NavIndex.category) {
-          // S2（カテゴリ画面） - 現在の画面なので何もしない
-        } else if (index == NavIndex.history) {
-          // S3（履歴画面）へ
-          Navigator.pushReplacementNamed(context, '/history');
-        } else if (index == NavIndex.progress) {
-          // S5（進捗確認画面）へ
-          Navigator.pushReplacementNamed(context, '/progress');
-        }
-      },
     );
   }
 }
