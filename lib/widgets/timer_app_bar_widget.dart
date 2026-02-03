@@ -29,7 +29,7 @@ class TimerAppBarWidget extends StatelessWidget {
             '作業中: $minutes:$seconds',
             style: const TextStyle(
               color: Color(0xFFFF9800),
-              fontFamily: 'HeadUpDaisy',
+              fontFamily: 'MaruMonica',
               fontSize: 14,
               fontWeight: FontWeight.bold,
             ),

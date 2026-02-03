@@ -350,7 +350,6 @@ totalXp += baseXp; // 基本 XP を加算
 詳細な仕様については、以下を参照してください：
 - [project-summary.md](./docs/project-summary.md) - プロジェクト仕様書
 - [design-specification.md](./docs/design-specification.md) - 詳細設計書
-- [design-specification-plantuml.md](./docs/design-specification-plantuml.md) - UML図（PlantUML形式）
 
 ---
 
