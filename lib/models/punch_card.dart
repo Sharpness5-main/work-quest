@@ -10,6 +10,7 @@ abstract class PunchCardSlot with _$PunchCardSlot {
     required String badgeId,
     required BadgeType badgeType,
     required BadgeRank rank,
+    required DateTime acquiredDate,
   }) = _PunchCardSlot;
 
   factory PunchCardSlot.fromJson(Map<String, dynamic> json) =>

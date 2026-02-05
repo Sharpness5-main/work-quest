@@ -14,7 +14,7 @@ class PunchCardScreen extends ConsumerWidget {
   const PunchCardScreen({super.key});
 
   /// 週の期間を表示用にフォーマット
-  /// 例: "2026/2/3 (月) ～ 2/9 (日)"
+  /// 例: "2026/2/2 (月) ～ 2/8 (日)"
   static String _formatWeekPeriod(DateTime weekStartDate) {
     final weekEndDate = weekStartDate.add(const Duration(days: 6));
     final startFormat = DateFormat('yyyy/M/d (E)', 'ja_JP');

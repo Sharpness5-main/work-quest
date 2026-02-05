@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PunchCardSlot {
 
- String get badgeId; BadgeType get badgeType; BadgeRank get rank;
+ String get badgeId; BadgeType get badgeType; BadgeRank get rank; DateTime get acquiredDate;
 /// Create a copy of PunchCardSlot
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $PunchCardSlotCopyWith<PunchCardSlot> get copyWith => _$PunchCardSlotCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PunchCardSlot&&(identical(other.badgeId, badgeId) || other.badgeId == badgeId)&&(identical(other.badgeType, badgeType) || other.badgeType == badgeType)&&(identical(other.rank, rank) || other.rank == rank));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PunchCardSlot&&(identical(other.badgeId, badgeId) || other.badgeId == badgeId)&&(identical(other.badgeType, badgeType) || other.badgeType == badgeType)&&(identical(other.rank, rank) || other.rank == rank)&&(identical(other.acquiredDate, acquiredDate) || other.acquiredDate == acquiredDate));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,badgeId,badgeType,rank);
+int get hashCode => Object.hash(runtimeType,badgeId,badgeType,rank,acquiredDate);
 
 @override
 String toString() {
-  return 'PunchCardSlot(badgeId: $badgeId, badgeType: $badgeType, rank: $rank)';
+  return 'PunchCardSlot(badgeId: $badgeId, badgeType: $badgeType, rank: $rank, acquiredDate: $acquiredDate)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $PunchCardSlotCopyWith<$Res>  {
   factory $PunchCardSlotCopyWith(PunchCardSlot value, $Res Function(PunchCardSlot) _then) = _$PunchCardSlotCopyWithImpl;
 @useResult
 $Res call({
- String badgeId, BadgeType badgeType, BadgeRank rank
+ String badgeId, BadgeType badgeType, BadgeRank rank, DateTime acquiredDate
 });
 
 
@@ -65,12 +65,13 @@ class _$PunchCardSlotCopyWithImpl<$Res>
 
 /// Create a copy of PunchCardSlot
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? badgeId = null,Object? badgeType = null,Object? rank = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? badgeId = null,Object? badgeType = null,Object? rank = null,Object? acquiredDate = null,}) {
   return _then(_self.copyWith(
 badgeId: null == badgeId ? _self.badgeId : badgeId // ignore: cast_nullable_to_non_nullable
 as String,badgeType: null == badgeType ? _self.badgeType : badgeType // ignore: cast_nullable_to_non_nullable
 as BadgeType,rank: null == rank ? _self.rank : rank // ignore: cast_nullable_to_non_nullable
-as BadgeRank,
+as BadgeRank,acquiredDate: null == acquiredDate ? _self.acquiredDate : acquiredDate // ignore: cast_nullable_to_non_nullable
+as DateTime,
   ));
 }
 
@@ -155,10 +156,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String badgeId,  BadgeType badgeType,  BadgeRank rank)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String badgeId,  BadgeType badgeType,  BadgeRank rank,  DateTime acquiredDate)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PunchCardSlot() when $default != null:
-return $default(_that.badgeId,_that.badgeType,_that.rank);case _:
+return $default(_that.badgeId,_that.badgeType,_that.rank,_that.acquiredDate);case _:
   return orElse();
 
 }
@@ -176,10 +177,10 @@ return $default(_that.badgeId,_that.badgeType,_that.rank);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String badgeId,  BadgeType badgeType,  BadgeRank rank)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String badgeId,  BadgeType badgeType,  BadgeRank rank,  DateTime acquiredDate)  $default,) {final _that = this;
 switch (_that) {
 case _PunchCardSlot():
-return $default(_that.badgeId,_that.badgeType,_that.rank);case _:
+return $default(_that.badgeId,_that.badgeType,_that.rank,_that.acquiredDate);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -196,10 +197,10 @@ return $default(_that.badgeId,_that.badgeType,_that.rank);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String badgeId,  BadgeType badgeType,  BadgeRank rank)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String badgeId,  BadgeType badgeType,  BadgeRank rank,  DateTime acquiredDate)?  $default,) {final _that = this;
 switch (_that) {
 case _PunchCardSlot() when $default != null:
-return $default(_that.badgeId,_that.badgeType,_that.rank);case _:
+return $default(_that.badgeId,_that.badgeType,_that.rank,_that.acquiredDate);case _:
   return null;
 
 }
@@ -211,12 +212,13 @@ return $default(_that.badgeId,_that.badgeType,_that.rank);case _:
 @JsonSerializable()
 
 class _PunchCardSlot implements PunchCardSlot {
-  const _PunchCardSlot({required this.badgeId, required this.badgeType, required this.rank});
+  const _PunchCardSlot({required this.badgeId, required this.badgeType, required this.rank, required this.acquiredDate});
   factory _PunchCardSlot.fromJson(Map<String, dynamic> json) => _$PunchCardSlotFromJson(json);
 
 @override final  String badgeId;
 @override final  BadgeType badgeType;
 @override final  BadgeRank rank;
+@override final  DateTime acquiredDate;
 
 /// Create a copy of PunchCardSlot
 /// with the given fields replaced by the non-null parameter values.
@@ -231,16 +233,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PunchCardSlot&&(identical(other.badgeId, badgeId) || other.badgeId == badgeId)&&(identical(other.badgeType, badgeType) || other.badgeType == badgeType)&&(identical(other.rank, rank) || other.rank == rank));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PunchCardSlot&&(identical(other.badgeId, badgeId) || other.badgeId == badgeId)&&(identical(other.badgeType, badgeType) || other.badgeType == badgeType)&&(identical(other.rank, rank) || other.rank == rank)&&(identical(other.acquiredDate, acquiredDate) || other.acquiredDate == acquiredDate));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,badgeId,badgeType,rank);
+int get hashCode => Object.hash(runtimeType,badgeId,badgeType,rank,acquiredDate);
 
 @override
 String toString() {
-  return 'PunchCardSlot(badgeId: $badgeId, badgeType: $badgeType, rank: $rank)';
+  return 'PunchCardSlot(badgeId: $badgeId, badgeType: $badgeType, rank: $rank, acquiredDate: $acquiredDate)';
 }
 
 
@@ -251,7 +253,7 @@ abstract mixin class _$PunchCardSlotCopyWith<$Res> implements $PunchCardSlotCopy
   factory _$PunchCardSlotCopyWith(_PunchCardSlot value, $Res Function(_PunchCardSlot) _then) = __$PunchCardSlotCopyWithImpl;
 @override @useResult
 $Res call({
- String badgeId, BadgeType badgeType, BadgeRank rank
+ String badgeId, BadgeType badgeType, BadgeRank rank, DateTime acquiredDate
 });
 
 
@@ -268,12 +270,13 @@ class __$PunchCardSlotCopyWithImpl<$Res>
 
 /// Create a copy of PunchCardSlot
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? badgeId = null,Object? badgeType = null,Object? rank = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? badgeId = null,Object? badgeType = null,Object? rank = null,Object? acquiredDate = null,}) {
   return _then(_PunchCardSlot(
 badgeId: null == badgeId ? _self.badgeId : badgeId // ignore: cast_nullable_to_non_nullable
 as String,badgeType: null == badgeType ? _self.badgeType : badgeType // ignore: cast_nullable_to_non_nullable
 as BadgeType,rank: null == rank ? _self.rank : rank // ignore: cast_nullable_to_non_nullable
-as BadgeRank,
+as BadgeRank,acquiredDate: null == acquiredDate ? _self.acquiredDate : acquiredDate // ignore: cast_nullable_to_non_nullable
+as DateTime,
   ));
 }
 

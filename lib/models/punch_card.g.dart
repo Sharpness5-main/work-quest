@@ -11,6 +11,7 @@ _PunchCardSlot _$PunchCardSlotFromJson(Map<String, dynamic> json) =>
       badgeId: json['badgeId'] as String,
       badgeType: $enumDecode(_$BadgeTypeEnumMap, json['badgeType']),
       rank: $enumDecode(_$BadgeRankEnumMap, json['rank']),
+      acquiredDate: DateTime.parse(json['acquiredDate'] as String),
     );
 
 Map<String, dynamic> _$PunchCardSlotToJson(_PunchCardSlot instance) =>
@@ -18,6 +19,7 @@ Map<String, dynamic> _$PunchCardSlotToJson(_PunchCardSlot instance) =>
       'badgeId': instance.badgeId,
       'badgeType': instance.badgeType,
       'rank': instance.rank,
+      'acquiredDate': instance.acquiredDate.toIso8601String(),
     };
 
 const _$BadgeTypeEnumMap = {

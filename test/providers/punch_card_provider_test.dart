@@ -99,11 +99,12 @@ void main() {
 
         final newCard = PunchCard(
           weekStartDate: DateTime(2026, 1, 20), // Monday
-          slots: const [
+          slots: [
             PunchCardSlot(
               badgeId: 'badge_001',
               badgeType: BadgeType.dailyWorker,
               rank: BadgeRank.bronze,
+              acquiredDate: DateTime(2026, 1, 20),
             ),
           ],
           filledCount: 1,
@@ -122,11 +123,12 @@ void main() {
 
         final newCard = PunchCard(
           weekStartDate: DateTime(2026, 1, 20),
-          slots: const [
+          slots: [
             PunchCardSlot(
               badgeId: 'badge_001',
               badgeType: BadgeType.dailyWorker,
               rank: BadgeRank.bronze,
+              acquiredDate: DateTime(2026, 1, 20),
             ),
           ],
           filledCount: 1,

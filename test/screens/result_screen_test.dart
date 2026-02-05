@@ -475,6 +475,7 @@ class _MockPunchCardNotifier extends PunchCardNotifier {
       badgeId: badge.id,
       badgeType: badge.type,
       rank: badge.rank,
+      acquiredDate: badge.acquiredDate,
     );
 
     final updatedCard = current.copyWith(
