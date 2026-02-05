@@ -123,6 +123,7 @@ void main() {
             badgeId: 'badge_$index',
             badgeType: BadgeType.dailyWorker,
             rank: BadgeRank.bronze,
+            acquiredDate: DateTime(2026, 1, 19),
           );
         });
 
@@ -147,27 +148,29 @@ void main() {
         expect(updatedCard, fullCard);
       });
 
-      test('should add up to 15 badges (MAX_SLOTS)', () {
+      test('should add up to 8 different badge types (one per type)', () {
         var card = PunchCard(
           weekStartDate: DateTime(2026, 1, 19),
           slots: const [],
           filledCount: 0,
         );
 
-        // Add 15 badges
-        for (int i = 0; i < 15; i++) {
+        // Add all 8 badge types
+        final badgeTypes = BadgeType.values; // All 8 types
+
+        for (int i = 0; i < badgeTypes.length; i++) {
           final badge = Badge(
             id: 'badge_$i',
-            type: BadgeType.dailyWorker,
+            type: badgeTypes[i],
             rank: BadgeRank.bronze,
-            acquiredDate: DateTime.now(),
+            acquiredDate: DateTime(2026, 1, 19 + i),
             acquiredCount: 1,
           );
           card = manager.addBadgeToCard(card, badge);
         }
 
-        expect(card.filledCount, 15);
-        expect(card.slots.length, 15);
+        expect(card.filledCount, 8); // Maximum possible with 8 badge types
+        expect(card.slots.length, 8);
       });
     });
 
@@ -236,13 +239,13 @@ void main() {
       });
 
       test('should return correct XP for mid-range slots', () {
-        expect(manager.calculateBonusXp(10), 4000);
-        expect(manager.calculateBonusXp(11), 5000);
-        expect(manager.calculateBonusXp(12), 6000);
+        expect(manager.calculateBonusXp(10), 2500);
+        expect(manager.calculateBonusXp(11), 3000);
+        expect(manager.calculateBonusXp(12), 3500);
       });
 
       test('should return correct XP for last slot (15)', () {
-        expect(manager.calculateBonusXp(15), 10000);
+        expect(manager.calculateBonusXp(15), 5000);
       });
 
       test('should return 0 for invalid filledCount (0)', () {
@@ -274,7 +277,7 @@ void main() {
       test('should return correct XP for valid slot indices', () {
         expect(manager.getBonusXpForSlot(0), 200); // First slot
         expect(manager.getBonusXpForSlot(4), 1000); // Fifth slot
-        expect(manager.getBonusXpForSlot(14), 10000); // Last slot
+        expect(manager.getBonusXpForSlot(14), 5000); // Last slot (index 14)
       });
 
       test('should return 0 for negative slot index', () {
@@ -378,51 +381,53 @@ void main() {
         expect(newCard.filledCount, 1);
       });
 
-      test('should handle MAX_SLOTS boundary correctly', () {
+      test('should handle badge type limit correctly (8 types max)', () {
         var card = PunchCard(
           weekStartDate: DateTime(2026, 1, 19),
           slots: const [],
           filledCount: 0,
         );
 
-        // Add 14 badges
-        for (int i = 0; i < 14; i++) {
+        final badgeTypes = BadgeType.values; // All 8 types
+
+        // Add 7 badges (indices 0-6: all types except milestone)
+        for (int i = 0; i < 7; i++) {
           final badge = Badge(
             id: 'b$i',
-            type: BadgeType.dailyWorker,
+            type: badgeTypes[i],
             rank: BadgeRank.bronze,
-            acquiredDate: DateTime.now(),
+            acquiredDate: DateTime(2026, 1, 19 + i),
             acquiredCount: 1,
           );
           card = manager.addBadgeToCard(card, badge);
         }
 
-        expect(card.filledCount, 14);
+        expect(card.filledCount, 7);
 
-        // Add 15th badge - should succeed
-        final badge15 = Badge(
-          id: 'b14',
-          type: BadgeType.dailyWorker,
+        // Add 8th badge (milestone - index 7) - should succeed
+        final badge8 = Badge(
+          id: 'b7',
+          type: BadgeType.milestone,
           rank: BadgeRank.bronze,
-          acquiredDate: DateTime.now(),
+          acquiredDate: DateTime(2026, 1, 26),
           acquiredCount: 1,
         );
-        card = manager.addBadgeToCard(card, badge15);
+        card = manager.addBadgeToCard(card, badge8);
 
-        expect(card.filledCount, 15);
+        expect(card.filledCount, 8);
 
-        // Try to add 16th badge - should fail
+        // Try adding extra badge of existing type with same date - should not add (duplicate)
         final badgeExtra = Badge(
-          id: 'b15',
+          id: 'extra',
           type: BadgeType.dailyWorker,
           rank: BadgeRank.bronze,
-          acquiredDate: DateTime.now(),
+          acquiredDate: DateTime(2026, 1, 19),
           acquiredCount: 1,
         );
         final sameCard = manager.addBadgeToCard(card, badgeExtra);
 
-        expect(sameCard.filledCount, 15);
-        expect(sameCard.slots.length, 15);
+        expect(sameCard.filledCount, 8);
+        expect(sameCard.slots.length, 8);
       });
     });
 
@@ -450,16 +455,16 @@ void main() {
           600,
           800,
           1000,
+          1200,
           1500,
-          2000,
+          1800,
+          2100,
           2500,
           3000,
+          3500,
           4000,
+          4500,
           5000,
-          6000,
-          7000,
-          8500,
-          10000,
         ];
         expect(PunchCardManager.bonusXpArray, expected);
       });

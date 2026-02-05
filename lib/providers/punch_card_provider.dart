@@ -102,9 +102,10 @@ class PunchCardNotifier extends AsyncNotifier<PunchCard> {
   /// 状態がloading/errorの場合は [StateError] をスローします。
   ///
   /// 戻り値:
-  /// - `success`: バッジ追加の成否（falseはスロット満杯を意味する）
+  /// - `success`: バッジ追加の成否（falseはスロット満杯または重複を意味する）
   /// - `slotIndex`: 追加されたスロットのインデックス（失敗時はnull）
-  /// - `bonusXp`: 獲得したスロットボーナスXP（成功時のみ有効）
+  /// - `bonusXp`: 獲得したスロットボーナスXP（新規追加時のみ、ランク昇格時は0）
+  /// - `isUpgrade`: ランク昇格かどうか
   ///
   /// 注意：このメソッドは並行呼び出しに対応していません。
   Future<Map<String, dynamic>> addBadgeToPunchCard(Badge badge) async {
@@ -117,12 +118,15 @@ class PunchCardNotifier extends AsyncNotifier<PunchCard> {
     // リセットが必要な場合は先にリセット（キャプチャした値を使用）
     final workingCard = _manager.getCurrentWeekCard(currentCard);
 
-    // バッジをカードに追加
+    // バッジをカードに追加（または更新）
     final updatedCard = _manager.addBadgeToCard(workingCard, badge);
 
     // カードが変更されたかチェック
-    if (updatedCard.filledCount > workingCard.filledCount) {
-      // 成功：アトミックに保存してボーナスXPを計算
+    final isNewSlot = updatedCard.filledCount > workingCard.filledCount;
+    final isUpgrade = updatedCard.slots != workingCard.slots && !isNewSlot;
+
+    if (isNewSlot || isUpgrade) {
+      // 成功：アトミックに保存
       state = const AsyncValue.loading();
       state = await AsyncValue.guard(() async {
         final storageService = await ref.read(storageServiceProvider.future);
@@ -133,16 +137,25 @@ class PunchCardNotifier extends AsyncNotifier<PunchCard> {
         return updatedCard;
       });
 
-      final bonusXp = _manager.calculateBonusXp(updatedCard.filledCount);
+      // ボーナスXPは新規スロット追加時のみ
+      final bonusXp = isNewSlot
+          ? _manager.calculateBonusXp(updatedCard.filledCount)
+          : 0;
 
       return {
         'success': true,
-        'slotIndex': updatedCard.filledCount - 1,
+        'slotIndex': isNewSlot ? updatedCard.filledCount - 1 : null,
         'bonusXp': bonusXp,
+        'isUpgrade': isUpgrade,
       };
     } else {
-      // 失敗：スロットが満杯
-      return {'success': false, 'slotIndex': null, 'bonusXp': 0};
+      // 失敗：スロットが満杯または重複
+      return {
+        'success': false,
+        'slotIndex': null,
+        'bonusXp': 0,
+        'isUpgrade': false,
+      };
     }
   }
 }

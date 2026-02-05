@@ -350,21 +350,24 @@ void main() {
       });
 
       test('should save and load punch card with slots', () async {
-        const slots = [
+        final testDate = DateTime(2026, 1, 19);
+        final slots = [
           PunchCardSlot(
             badgeId: 'badge_001',
             badgeType: BadgeType.dailyWorker,
             rank: BadgeRank.bronze,
+            acquiredDate: testDate,
           ),
           PunchCardSlot(
             badgeId: 'badge_002',
             badgeType: BadgeType.longTime,
             rank: BadgeRank.silver,
+            acquiredDate: testDate,
           ),
         ];
 
         final punchCard = PunchCard(
-          weekStartDate: DateTime(2026, 1, 19),
+          weekStartDate: testDate,
           slots: slots,
           filledCount: 2,
         );
@@ -381,11 +384,13 @@ void main() {
       });
 
       test('should save and load full punch card (15 slots)', () async {
+        final testDate = DateTime(2026, 1, 19);
         final slots = List.generate(15, (index) {
           return PunchCardSlot(
             badgeId: 'badge_$index',
             badgeType: BadgeType.dailyWorker,
             rank: BadgeRank.bronze,
+            acquiredDate: testDate,
           );
         });
 
@@ -417,11 +422,12 @@ void main() {
 
         final secondCard = PunchCard(
           weekStartDate: DateTime(2026, 1, 26),
-          slots: const [
+          slots: [
             PunchCardSlot(
               badgeId: 'badge_new',
               badgeType: BadgeType.streak,
               rank: BadgeRank.gold,
+              acquiredDate: DateTime(2026, 1, 26),
             ),
           ],
           filledCount: 1,

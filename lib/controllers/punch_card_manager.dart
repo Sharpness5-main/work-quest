@@ -8,21 +8,21 @@ class PunchCardManager {
   static const int maxSlots = 15;
 
   static const List<int> bonusXpArray = [
-    200,
-    400,
-    600,
-    800,
-    1000,
-    1500,
-    2000,
-    2500,
-    3000,
-    4000,
-    5000,
-    6000,
-    7000,
-    8500,
-    10000,
+    200, // スロット 0
+    400, // スロット 1
+    600, // スロット 2
+    800, // スロット 3
+    1000, // スロット 4
+    1200, // スロット 5
+    1500, // スロット 6
+    1800, // スロット 7
+    2100, // スロット 8
+    2500, // スロット 9
+    3000, // スロット 10
+    3500, // スロット 11
+    4000, // スロット 12
+    4500, // スロット 13
+    5000, // スロット 14
   ];
 
   /// Get current week's punch card
@@ -42,7 +42,58 @@ class PunchCardManager {
   /// Add badge to punch card slot
   /// Returns updated card with badge added to first available slot
   /// If card is full, returns card without modification
+  ///
+  /// ランク昇格ロジック:
+  /// - 同じバッジタイプが既にスロットにある場合、より上位ランクなら既存スロットを更新
+  /// - 更新時はfilledCountは変わらない（ボーナスXPなし）
+  ///
+  /// 重複防止ロジック:
+  /// - 同じバッジタイプ+同じ日付（年月日）が既にある場合、追加しない
   PunchCard addBadgeToCard(PunchCard card, Badge badge) {
+    // バッジ獲得日（年月日のみ）
+    final badgeDate = DateTime(
+      badge.acquiredDate.year,
+      badge.acquiredDate.month,
+      badge.acquiredDate.day,
+    );
+
+    // 1. 同じバッジタイプが既にスロットにあるか確認
+    final existingSlotIndex = card.slots.indexWhere(
+      (slot) => slot.badgeType == badge.type,
+    );
+
+    if (existingSlotIndex != -1) {
+      final existingSlot = card.slots[existingSlotIndex];
+      final existingDate = DateTime(
+        existingSlot.acquiredDate.year,
+        existingSlot.acquiredDate.month,
+        existingSlot.acquiredDate.day,
+      );
+
+      // ランクが上位の場合のみ既存スロットを更新（filledCountは変わらない）
+      // 日付に関係なく、より高いランクであれば更新
+      if (badge.rank.index > existingSlot.rank.index) {
+        final updatedSlots = [...card.slots];
+        updatedSlots[existingSlotIndex] = PunchCardSlot(
+          badgeId: badge.id,
+          badgeType: badge.type,
+          rank: badge.rank,
+          acquiredDate: badge.acquiredDate,
+        );
+        return card.copyWith(slots: updatedSlots);
+      }
+
+      // 同日で同ランク以下の場合は追加しない（重複防止）
+      if (badgeDate == existingDate &&
+          badge.rank.index <= existingSlot.rank.index) {
+        return card;
+      }
+
+      // 異なる日で同ランク以下の場合は変更なし
+      return card;
+    }
+
+    // 2. 新しいバッジタイプの場合、スロットに空きがあれば追加
     if (card.filledCount >= maxSlots) {
       return card;
     }
@@ -52,6 +103,7 @@ class PunchCardManager {
       badgeId: badge.id,
       badgeType: badge.type,
       rank: badge.rank,
+      acquiredDate: badge.acquiredDate,
     );
 
     // Add to slots and increment filledCount

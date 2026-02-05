@@ -73,7 +73,7 @@ void main() {
       expect(find.text('200 XP'), findsOneWidget); // 1番目のスロット
       expect(find.text('400 XP'), findsOneWidget); // 2番目のスロット
       expect(find.text('600 XP'), findsOneWidget); // 3番目のスロット
-      expect(find.text('10000 XP'), findsOneWidget); // 15番目のスロット
+      expect(find.text('5000 XP'), findsOneWidget); // 15番目のスロット
     });
 
     testWidgets('TC-10-03: バッジが埋まったスロットが正しく表示される', (WidgetTester tester) async {
@@ -81,15 +81,17 @@ void main() {
       final punchCard = PunchCard(
         weekStartDate: testDate,
         slots: [
-          const PunchCardSlot(
+          PunchCardSlot(
             badgeId: 'badge-1',
             badgeType: BadgeType.dailyWorker,
             rank: BadgeRank.bronze,
+            acquiredDate: testDate,
           ),
-          const PunchCardSlot(
+          PunchCardSlot(
             badgeId: 'badge-2',
             badgeType: BadgeType.longTime,
             rank: BadgeRank.silver,
+            acquiredDate: testDate,
           ),
         ],
         filledCount: 2,
@@ -120,6 +122,7 @@ void main() {
           badgeId: 'badge-$index',
           badgeType: BadgeType.values[index % BadgeType.values.length],
           rank: BadgeRank.values[index % BadgeRank.values.length],
+          acquiredDate: testDate,
         ),
       );
 
@@ -136,8 +139,8 @@ void main() {
       // Assert
       expect(find.text('15 / 15 スロット達成'), findsOneWidget);
 
-      // 合計ボーナスXP: 200+400+600+800+1000+1500+2000+2500+3000+4000+5000+6000+7000+8500+10000 = 52500
-      expect(find.text('獲得ボーナスXP: 52500 XP'), findsOneWidget);
+      // 合計ボーナスXP: 200+400+600+800+1000+1200+1500+1800+2100+2500+3000+3500+4000+4500+5000 = 32100
+      expect(find.text('獲得ボーナスXP: 32100 XP'), findsOneWidget);
 
       // 空スロットのボーナスXP表示は存在しない
       expect(find.text('200 XP'), findsNothing);
@@ -183,20 +186,23 @@ void main() {
       final punchCard = PunchCard(
         weekStartDate: testDate,
         slots: [
-          const PunchCardSlot(
+          PunchCardSlot(
             badgeId: 'badge-1',
             badgeType: BadgeType.streak,
             rank: BadgeRank.gold,
+            acquiredDate: testDate,
           ),
-          const PunchCardSlot(
+          PunchCardSlot(
             badgeId: 'badge-2',
             badgeType: BadgeType.marathon,
             rank: BadgeRank.platinum,
+            acquiredDate: testDate,
           ),
-          const PunchCardSlot(
+          PunchCardSlot(
             badgeId: 'badge-3',
             badgeType: BadgeType.nighter,
             rank: BadgeRank.bronze,
+            acquiredDate: testDate,
           ),
         ],
         filledCount: 3,
@@ -228,45 +234,53 @@ void main() {
       final punchCard = PunchCard(
         weekStartDate: testDate,
         slots: [
-          const PunchCardSlot(
+          PunchCardSlot(
             badgeId: 'badge-1',
             badgeType: BadgeType.dailyWorker,
             rank: BadgeRank.bronze,
+            acquiredDate: testDate,
           ),
-          const PunchCardSlot(
+          PunchCardSlot(
             badgeId: 'badge-2',
             badgeType: BadgeType.longTime,
             rank: BadgeRank.bronze,
+            acquiredDate: testDate,
           ),
-          const PunchCardSlot(
+          PunchCardSlot(
             badgeId: 'badge-3',
             badgeType: BadgeType.streak,
             rank: BadgeRank.bronze,
+            acquiredDate: testDate,
           ),
-          const PunchCardSlot(
+          PunchCardSlot(
             badgeId: 'badge-4',
             badgeType: BadgeType.multiTask,
             rank: BadgeRank.bronze,
+            acquiredDate: testDate,
           ),
-          const PunchCardSlot(
+          PunchCardSlot(
             badgeId: 'badge-5',
             badgeType: BadgeType.marathon,
             rank: BadgeRank.bronze,
+            acquiredDate: testDate,
           ),
-          const PunchCardSlot(
+          PunchCardSlot(
             badgeId: 'badge-6',
             badgeType: BadgeType.nighter,
             rank: BadgeRank.bronze,
+            acquiredDate: testDate,
           ),
-          const PunchCardSlot(
+          PunchCardSlot(
             badgeId: 'badge-7',
             badgeType: BadgeType.mornings,
             rank: BadgeRank.bronze,
+            acquiredDate: testDate,
           ),
-          const PunchCardSlot(
+          PunchCardSlot(
             badgeId: 'badge-8',
             badgeType: BadgeType.milestone,
             rank: BadgeRank.bronze,
+            acquiredDate: testDate,
           ),
         ],
         filledCount: 8,
@@ -371,7 +385,7 @@ void main() {
       expect(find.text('200 XP'), findsOneWidget);
       expect(find.text('400 XP'), findsOneWidget);
       expect(find.text('600 XP'), findsOneWidget);
-      expect(find.text('10000 XP'), findsOneWidget);
+      expect(find.text('5000 XP'), findsOneWidget);
     });
   });
 }

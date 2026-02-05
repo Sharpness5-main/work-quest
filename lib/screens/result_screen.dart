@@ -186,21 +186,25 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     }
 
     // 4. スロットボーナスXP計算
+    // 新規スロットとなるバッジのみカウント（ランク更新は除外）
     int slotBonusXp = 0;
     int newSlotsCount = 0;
-    final currentFilledCount = punchCard.filledCount;
 
-    // 新規スロットの数を計算（パンチカードの空きスロット数との兼ね合い）
-    final availableSlots = PunchCardManager.maxSlots - currentFilledCount;
-    newSlotsCount = earnedBadges.length > availableSlots
-        ? availableSlots
-        : earnedBadges.length;
+    for (final badge in earnedBadges) {
+      // 既存スロットに同タイプがあるか確認
+      final existingSlotIndex = punchCard.slots.indexWhere(
+        (slot) => slot.badgeType == badge.type,
+      );
 
-    // 各スロットのボーナスXPを合算
-    for (int i = 0; i < newSlotsCount; i++) {
-      final slotIndex = currentFilledCount + i;
-      if (slotIndex < PunchCardManager.maxSlots) {
-        slotBonusXp += _punchCardManager.calculateBonusXp(slotIndex + 1);
+      // 既存スロットがない場合のみ新規スロット
+      if (existingSlotIndex == -1) {
+        final currentFilledWithNew = punchCard.filledCount + newSlotsCount;
+        if (currentFilledWithNew < PunchCardManager.maxSlots) {
+          slotBonusXp += _punchCardManager.calculateBonusXp(
+            currentFilledWithNew + 1,
+          );
+          newSlotsCount++;
+        }
       }
     }
 
@@ -423,6 +427,90 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
       );
       if (morningsBadge != null) {
         earnedBadges.add(morningsBadge);
+      }
+    }
+
+    // マルチタスク判定（当日の作業カテゴリー数をカウント、1日1回）
+    final workRecordsAsync = ref.read(workRecordsProvider);
+    final allRecords = workRecordsAsync.value ?? [];
+
+    // 当日の作業記録を取得
+    final todayRecords = allRecords.where((record) {
+      final recordDate = DateTime(
+        record.timestamp.year,
+        record.timestamp.month,
+        record.timestamp.day,
+      );
+      return recordDate == workDate;
+    }).toList();
+
+    // 今回の作業を含めたカテゴリー数をカウント
+    final categoryIds = <String>{};
+    for (final record in todayRecords) {
+      categoryIds.add(record.categoryId);
+    }
+    categoryIds.add(widget.params.categoryId); // 今回の作業を追加
+
+    final multiTaskBadge = _badgeManager.checkMultiTask(categoryIds.length);
+    if (multiTaskBadge != null) {
+      // 当日に既に同じタイプのバッジを獲得している場合、ランク比較
+      final existingMultiTask = existingBadges.firstWhere(
+        (b) {
+          final badgeDate = DateTime(
+            b.acquiredDate.year,
+            b.acquiredDate.month,
+            b.acquiredDate.day,
+          );
+          return b.type == BadgeType.multiTask && badgeDate == workDate;
+        },
+        orElse: () => app_models.Badge(
+          id: '',
+          type: BadgeType.multiTask,
+          rank: BadgeRank.bronze,
+          acquiredDate: DateTime.now(),
+          acquiredCount: 0,
+        ),
+      );
+
+      // 初回獲得 または ランクアップの場合のみ追加
+      if (existingMultiTask.acquiredCount == 0 ||
+          multiTaskBadge.rank.index > existingMultiTask.rank.index) {
+        earnedBadges.add(multiTaskBadge);
+      }
+    }
+
+    // マラソン判定（当日の累積作業時間、1日1回）
+    // 今回の作業を含めた当日の累積作業時間を計算
+    int todayTotalSeconds = duration; // 今回の作業時間
+    for (final record in todayRecords) {
+      todayTotalSeconds += record.duration;
+    }
+
+    final marathonBadge = _badgeManager.checkMarathon(todayTotalSeconds);
+    if (marathonBadge != null) {
+      // 当日に既に同じタイプのバッジを獲得している場合、ランク比較
+      final existingMarathon = existingBadges.firstWhere(
+        (b) {
+          final badgeDate = DateTime(
+            b.acquiredDate.year,
+            b.acquiredDate.month,
+            b.acquiredDate.day,
+          );
+          return b.type == BadgeType.marathon && badgeDate == workDate;
+        },
+        orElse: () => app_models.Badge(
+          id: '',
+          type: BadgeType.marathon,
+          rank: BadgeRank.bronze,
+          acquiredDate: DateTime.now(),
+          acquiredCount: 0,
+        ),
+      );
+
+      // 初回獲得 または ランクアップの場合のみ追加
+      if (existingMarathon.acquiredCount == 0 ||
+          marathonBadge.rank.index > existingMarathon.rank.index) {
+        earnedBadges.add(marathonBadge);
       }
     }
 

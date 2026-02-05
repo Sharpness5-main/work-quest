@@ -18,16 +18,16 @@ class BadgeManager {
     600, // スロット 2
     800, // スロット 3
     1000, // スロット 4
-    1500, // スロット 5
-    2000, // スロット 6
-    2500, // スロット 7
-    3000, // スロット 8
-    4000, // スロット 9
-    5000, // スロット 10
-    6000, // スロット 11
-    7000, // スロット 12
-    8500, // スロット 13
-    10000, // スロット 14
+    1200, // スロット 5
+    1500, // スロット 6
+    1800, // スロット 7
+    2100, // スロット 8
+    2500, // スロット 9
+    3000, // スロット 10
+    3500, // スロット 11
+    4000, // スロット 12
+    4500, // スロット 13
+    5000, // スロット 14
   ];
 
   /// デイリーワーカーをチェック
@@ -110,7 +110,7 @@ class BadgeManager {
   /// ストリークをチェック
   ///
   /// 連続作業日数が 3/5/7/10/14/21/28/35日... に達したか判定します。
-  /// このバッジはランク更新を行わず、新規獲得のみです。
+  /// このバッジはランク更新を行わず、新規獲得のみ。
   ///
   /// [consecutiveDays] 連続作業日数。
   ///
@@ -124,24 +124,20 @@ class BadgeManager {
       );
     }
 
-    const List<int> streakThresholds = [3, 5, 7, 10, 14, 21, 28, 35];
-
     // 達成日数に対応するランクを判定
     BadgeRank? rank;
-    for (int i = streakThresholds.length - 1; i >= 0; i--) {
-      if (consecutiveDays >= streakThresholds[i]) {
-        // インデックスからランクを決定
-        if (i < 1) {
-          rank = BadgeRank.bronze; // 3
-        } else if (i < 3) {
-          rank = BadgeRank.silver; // 5, 7
-        } else if (i < 5) {
-          rank = BadgeRank.gold; // 10, 14
-        } else {
-          rank = BadgeRank.platinum; // 21, 28, 35...
-        }
-        break;
-      }
+    if (consecutiveDays >= 21 && consecutiveDays % 7 == 0) {
+      rank = BadgeRank.platinum; // 21, 28, 35... 7日ごと
+    } else if (consecutiveDays >= 14) {
+      rank = BadgeRank.gold; // 14日
+    } else if (consecutiveDays >= 10) {
+      rank = BadgeRank.gold; // 10日
+    } else if (consecutiveDays >= 7) {
+      rank = BadgeRank.silver; // 7日
+    } else if (consecutiveDays >= 5) {
+      rank = BadgeRank.silver; // 5日
+    } else if (consecutiveDays >= 3) {
+      rank = BadgeRank.bronze; // 3日
     }
 
     if (rank != null) {
